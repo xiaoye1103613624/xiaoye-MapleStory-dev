@@ -33,9 +33,11 @@
   - [ ] 客户端路径已解析或标注未实测；用户给过的路径已写入 `notes/client-path.md`
   - [ ] 样板：已对照 `_native-samples/` 或已标注 v083 基线
   - [ ] `scale` 明确（默认 1x；2x 须用户确认）；未混用
-  - [ ] 版本目录 `ui/<组件>/vN` + `manifest.md`（含目标节点路径）
+  - [ ] **组件化拼装**：完整图由可复用通用小组件组合，非一张烤死平面
+  - [ ] **PSD 分层与素材区**：保留小组件图层/组、文字层、参考/贴图；建议终稿区与素材区分离
+  - [ ] 版本目录 `ui/<组件>/vN` 含 PNG + **`.psd`** + `manifest.md`（含目标节点路径、psd 路径、组件列表）
   - [ ] 先 `normal` 再派生多状态；可点态齐全；经 Photoshop MCP preview 自检
-  - [ ] §12 验收清单逐项已过；需入库则走 orange-wz（load → 写节点 → save_as → 原子替换）
+  - [ ] §13 验收清单逐项已过；需入库则走 orange-wz（load → 写节点 → save_as → 原子替换）
   - [ ] 接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp)
 - [ ] 数据库 / 库内数据验证（详见 [SKILL.md「数据库操作与 dbx MCP」](SKILL.md#数据库操作与-dbx-mcp)、[toolchain.md §8](toolchain.md#8-dbx数据库可视化--mcp)）：
   - [ ] 已询问通道：集成 dbx / 用户自备数据库 MCP / 暂不碰库

@@ -43,7 +43,7 @@
 | 管理后台 / 前端 | Vue / React + 既有组件库，文案国际化 |
 | 客户端插件 | `ijl15.dll` 劫持插件、IDA 逆向校准 |
 | 资源 | WZ / IMG / XML、密钥转换、跨版本同步 |
-| 客户端 UI 图 | Photoshop MCP 出图 + 原生 UI 规范（样板库 / 模板 / 状态派生，见 ui-photoshop.md） |
+| 客户端 UI 图 | Photoshop MCP 出图 + 原生 UI 规范（样板库 / 模板 / 状态派生 / 组件化·PSD，见 ui-photoshop.md） |
 | 数据库 | dbx MCP（须用户同意后接入）或用户自备数据库 MCP；默认只读，DDL/DML 须明确授权 |
 | 工程 | 编码分层、单测与构建、产物保留、功能文档、原子提交 |
 
@@ -58,7 +58,7 @@
 - **验证门禁**：完成后必须跑通相关单测，并完成该层打包 / 构建。
 - **禁止想象修改**：插件 / 二进制 / 协议改动必须用 IDA MCP 校准，禁止臆造偏移与签名。
 - **WZ / IMG / XML 走 MCP**：优先 orange-wz 等工具，禁止手改二进制猜字段。
-- **客户端 UI 图走 Photoshop MCP**：默认原生复刻；样板库 + prompt 模板；先 `normal` 再派生多状态；版本目录递增；规范见 [ui-photoshop.md](ui-photoshop.md)，接入见 [toolchain.md](toolchain.md#7-photoshop-mcp)。
+- **客户端 UI 图走 Photoshop MCP**：默认原生复刻；样板库 + prompt 模板；组件化拼装 + PSD 分层保留；先 `normal` 再派生多状态；版本目录递增（含 psd）；规范见 [ui-photoshop.md](ui-photoshop.md)，接入见 [toolchain.md](toolchain.md#7-photoshop-mcp)。
 - **数据库操作先问再接**：需直接碰库或全流程校验含库内数据时，先问集成 [dbx](https://github.com/t8y2/dbx) 或用户自备数据库 MCP；同意集成后再问 AI 协助下载 / 用户自下，装完后自动注入全局 `~/.cursor/mcp.json`；**无明确同意禁止 DDL/DML**（仅 SELECT / 只读）。见 [SKILL.md](SKILL.md)「数据库操作与 dbx MCP」、[toolchain.md §8](toolchain.md#8-dbx数据库可视化--mcp)。
 - **资源同步意识**：多语言、多端、跨版本目录同步；道具资源保证完整性。
 - **编码防乱码**：源码 / i18n 用 UTF-8，游戏封包与插件 narrow UI 多为 GBK。
@@ -81,7 +81,7 @@ xiaoye-MapleStory-dev/
 ├── checklist.md             # 交付检查清单
 ├── feature-doc-template.md  # 功能最终实现逻辑文档模板
 ├── toolchain.md             # 配套工具链集成指南（服务端/客户端/插件/MCP/MySQL 工具）
-├── ui-photoshop.md          # 客户端 UI 绘制规范（交互剧本 / 样板库 / prompt 模板 / 状态派生 / 验收入库）
+├── ui-photoshop.md          # 客户端 UI 绘制规范（交互剧本 / 样板库 / prompt 模板 / 状态派生 / 组件化·PSD / 验收入库）
 ├── install.ps1              # 一键安装脚本（Windows / PowerShell）
 └── install.sh               # 一键安装脚本（Linux / macOS / Git-Bash / WSL）
 ```
@@ -237,7 +237,7 @@ A：确认目录名与 `SKILL.md` 的 `name` 一致；检查 `skillOverrides` �
 | --- | --- |
 | [SKILL.md](SKILL.md) | 开发规范主体：门禁、计划流程、闭环定义 |
 | [toolchain.md](toolchain.md) | 配套工具链集成：服务端 / 客户端 / 插件 / IDA MCP / orange-wz MCP / Photoshop MCP / dbx MCP / MySQL 工具 |
-| [ui-photoshop.md](ui-photoshop.md) | 客户端 UI 绘制：交互剧本、原生样板库、prompt 模板、状态派生、验收清单、入库 recipe；接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp) |
+| [ui-photoshop.md](ui-photoshop.md) | 客户端 UI 绘制：交互剧本、原生样板库、prompt 模板、状态派生、组件化/PSD、验收清单、入库 recipe；接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp) |
 | [checklist.md](checklist.md) | 交付前逐项检查清单 |
 | [feature-doc-template.md](feature-doc-template.md) | 功能最终实现逻辑文档模板 |
 

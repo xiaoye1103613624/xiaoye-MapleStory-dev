@@ -415,7 +415,7 @@ Photoshop MCP 在本机为 **stdio**（`command` + `args`），**不是** HTTP �
 
 ### 7.4 会话用法（与 UI 规范配合）
 
-绘制规范全文：[ui-photoshop.md](ui-photoshop.md)。**推荐：先读 ui-photoshop 的交互剧本（§1）、prompt 模板（§7）与状态派生（§9）**，再调 MCP。
+绘制规范全文：[ui-photoshop.md](ui-photoshop.md)。**推荐：先读 ui-photoshop 的交互剧本（§1）、prompt 模板（§7）、状态派生（§9）与组件化/PSD（§10）**，再调 MCP。
 
 工具链侧最短流程：
 
@@ -426,7 +426,7 @@ Photoshop MCP 在本机为 **stdio**（`command` + `args`），**不是** HTTP �
 4. 调用具体工具前：读取 mcps/user-photoshop/tools/<工具名>.json schema
 5. 样式裁决 → 路径/样板 → 按模板生成 normal → PS 派生其它态
 6. 需要时：photoshop_get_capabilities / photoshop_open_image / photoshop_generate_image …
-7. 有意义改动后：photoshop_get_preview 自检（对照 ui-photoshop §12）
+7. 有意义改动后：photoshop_get_preview 自检（对照 ui-photoshop §13）
 8. 导出整理到 docs/features/<功能名>/ui/<组件>/vN/ + manifest.md
 9. 需入库 → orange-wz（第 6 节）：load → 写节点 → save_as → 原子替换，禁止裸拷 .img
 ```
@@ -720,7 +720,7 @@ Photoshop / dbx 若用 stdio，按 Claude Code 文档用 `command`/`args` 方式
 | `photoshop_ping` 失败 / 连不上 PS | Photoshop 未开或路径错 | 手动启动 PS；核对 `PHOTOSHOP_PATH` 指向真实 `Photoshop.exe` |
 | `npx` 拉包失败 | 无 Node / 网络受限 | 安装 Node LTS；必要时配置 npm 镜像后再试 |
 | CodeBuddy 与 Cursor 行为不一致 | 两边 MCP 实现不同 | 分别读各自 `mcp.json`，勿混用 command 路径 |
-| 生成图不像原生 | 未遵 UI 规范 | 按 [ui-photoshop.md](ui-photoshop.md) 用模板约束 prompt、先 normal 再派生、对照样板与 §12 验收 |
+| 生成图不像原生 | 未遵 UI 规范 | 按 [ui-photoshop.md](ui-photoshop.md) 用模板约束 prompt、组件化拼装、先 normal 再派生、对照样板与 §13 验收 |
 | dbx 工具列表看不到 | 未注入 / 未重载 / 用户未同意 | 确认用户已选集成 dbx；检查 `~/.cursor/mcp.json` 的 `dbx`；重载 MCP |
 | dbx 无连接 / 查不到库 | 桌面端未配连接或 allowlist 未放行 | 在 DBX 添加连接；「设置 → MCP」放行该连接 |
 | Windows 便携版 MCP 读不到数据 | 未设 `DBX_DATA_DIR` | 指向 `DBX.exe` 同级 `data` 目录（含 `dbx.db`） |
