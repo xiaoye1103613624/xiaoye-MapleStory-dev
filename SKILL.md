@@ -3,20 +3,22 @@ name: xiaoye-MapleStory-dev
 description: >-
   全局通用的萧曳冒险岛（MapleStory）全栈开发规范与闭环交付流程，不绑定单一仓库。
   适用于任意 MapleStory 单机版/工具链：OdinMS、HeavenMS、Cosmic、BeiDou、自定义端等。
-  覆盖服务端、管理后台、客户端插件、WZ/IMG/XML、IDA 校准、跨版本同步、编码、
+  覆盖服务端、管理后台、客户端插件、WZ/IMG/XML、REA/IDA 逆向校准、跨版本同步、编码、
   单测与构建、产物保留、功能文档与原子提交；道具资源可经小册子等图鉴站补齐，
-  外观道具仅图标时须用户确认是否继续完整同步；收到功能需求后须先全面思考、提交决策点供用户抉择，
-  再制定完整开发计划并以 Plan 模式一次性规划任务；同会话未完成任务须防遗忘续作（用户叫停则停），
-  插问时先提示是否继续再答新问题；插件改完自动同步客户端，占用冲突首遇询问其后按首次选择执行；
+  外观道具仅图标时须用户确认是否继续完整同步；对照项目或还原原生逻辑/UI/动画时须先用
+  REA、IDA、IMG（orange-wz）MCP 解析再分析，证据不足才交用户抉择，再 Plan 后实现；
+  收到功能需求后须先全面思考、提交决策点供用户抉择，再制定完整开发计划并以 Plan 模式一次性规划任务；
+  同会话未完成任务须防遗忘续作（用户叫停则停），插问时先提示是否继续再答新问题；
+  插件改完自动同步客户端，占用冲突首遇询问其后按首次选择执行；
   须完整注释与分级节点日志，调试期自动开调试日志、功能完成后删除临时调试日志；
-  客户端 UI 图绘制/重绘须走 Photoshop MCP 与原生 UI 规范（默认原生、样板库、prompt 模板、normal 派生多状态、组件化拼装与 PSD 分层保留、版本递增、验收入库）；
+  客户端 UI 图绘制/重绘须走 Photoshop MCP 与原生 UI 规范（默认原生、样板库、prompt 模板、按场景自动推断激活/未激活与悬停等多状态、normal 派生、组件化拼装与 PSD 分层保留、版本递增、验收入库）；
   需直接操作数据库或全流程校验含库内数据时，须先询问集成 dbx 或用户自备数据库 MCP；无用户同意禁止 DDL/DML（仅允许查询）；
   其它语言/框架开发亦可遵循其中通用工程规范。
   Use when developing any MapleStory feature, single-player, client plugin, wz/img/xml,
   item resources, resource sync, planning MapleStory work, Photoshop UI drawing, native UI,
-  database ops, dbx MCP, or when the user mentions 冒险岛、MapleStory、xiaoye-MapleStory-dev、
-  插件修改、WZ、IMG、道具、小册子、单机版开发、开发计划、Photoshop、UI绘制、原生UI、
-  ui-photoshop、数据库、dbx、MySQL。
+  REA, reverse engineering, IDA, database ops, dbx MCP, or when the user mentions 冒险岛、
+  MapleStory、xiaoye-MapleStory-dev、插件修改、WZ、IMG、道具、小册子、单机版开发、开发计划、
+  Photoshop、UI绘制、原生UI、ui-photoshop、REA、逆向、反汇编、对照项目、还原原生、数据库、dbx、MySQL。
 ---
 
 # xiaoye-MapleStory-dev（萧曳冒险岛 · 全局）
@@ -35,11 +37,11 @@ description: >-
 
 ## 强制门禁（违反即停）
 
-1. **先抉择、再计划、后实现**：用户给出功能开发内容后，禁止立刻大面积改代码。须先全面思考 → 列出决策/不确定点请用户抉择 → 再制定开发计划 → 用 **Plan 模式一次性给出完整任务计划**；用户确认计划后再进入实现。
+1. **先证据、再分析、后抉择、再计划、后实现**：用户给出功能开发内容后，禁止立刻大面积改代码。须先全面思考与必要只读解析 →（若涉及对照项目 / 还原原生）用 **REA / IDA / IMG MCP** 拿到证据并归纳 → 仅把**仍不确定或需拍板**的点交用户抉择 → 再制定开发计划 → 用 **Plan 模式一次性给出完整任务计划**；用户确认计划后再进入实现。禁止「未解析就让用户二选一瞎猜」。
 2. **规范优先**：前后端必须符合**当前打开项目**的既有规范与目录约定；无专属规范时遵循本 skill 与企业级通识。
 3. **验证门禁**：开发完成后必须跑通相关单测，并完成该层打包/构建（Java/`mvn`、Node/`yarn|npm`、其它按项目脚本）。
 4. **最小改动**：禁止借新功能改动无关已有功能；必须触碰时**先向用户确认**。
-5. **禁止想象修改**：插件 / 二进制 / 协议改动必须用 **IDA MCP**（或等价逆向证据）参照并校准；禁止凭记忆编造偏移、签名、封包。
+5. **禁止想象修改**：插件 / 二进制 / 协议改动必须用 **REA 与/或 IDA MCP**（或等价逆向证据）参照并校准；禁止凭记忆编造偏移、签名、封包。
 6. **资源同步意识**：改客户端或服务端资源时，必须评估对端及多语言/多版本目录是否需同步；道具等资源须保证完整性（见「道具与外部资源站」）。
 7. **编码防乱码**：遵照文件原有编码与分层约定；禁止无 charset 读写、UTF-8 中文直塞 GBK 封包/插件 UI。
 8. **WZ/IMG/XML 走 MCP**：优先 **orange-wz MCP** 或项目约定的 wz-patch 工具；禁止手改二进制猜字段。有 MCP/工具源码时可优化并发与内存，但正确性优先。
@@ -50,49 +52,84 @@ description: >-
 13. **同会话任务续作**：同一会话中若有未完成的功能开发任务，须主动防遗忘续作；用户明确「先不做 / 暂停 / 以后再说」则**不得**擅自继续闭环；用户中途改问其它问题时，**先提示是否继续原功能**，再回答新问题。
 14. **插件改完同步客户端**：修改插件完成后须自动同步/覆盖到目标客户端目录；若客户端占用导致覆盖失败，按「插件同步与进程占用」处理（首遇询问，其后遵循用户首次选择）。
 15. **注释与分级日志**：开发须有完整必要注释与关键节点日志；日志可区分 debug / 上线；调试期自动启用调试日志，**功能闭环完成后删除临时调试日志**，仅保留上线级可观测日志（见「注释与日志」）。
-16. **客户端 UI 图走 Photoshop**：绘制 / 重绘 / 生成客户端 UI 位图必须使用 **Photoshop MCP**，并遵守 [ui-photoshop.md](ui-photoshop.md)——未指定样式则**默认原生**；用户给参考图时先问跟图还是原生（未答默认原生）；默认 **1x**（2x 须用户明确）；输出落在 `docs/features/<功能名>/ui/<组件>/vN/`；可点控件先出 `normal` 再派生其它态；**完整 UI 须由可复用的通用小组件拼装；交付 PSD 须保留可编辑图层结构（小组件 / 文字 / 素材分开放置），不得只留一张合并终稿**；用户给过的客户端路径须落盘 `notes/client-path.md`；交付前过验收清单；入库仍走 orange-wz，禁止裸拷。
+16. **客户端 UI 图走 Photoshop**：绘制 / 重绘 / 生成客户端 UI 位图必须使用 **Photoshop MCP**，并遵守 [ui-photoshop.md](ui-photoshop.md)——未指定样式则**默认原生**；用户给参考图时先问跟图还是原生（未答默认原生）；默认 **1x**（2x 须用户明确）；输出落在 `docs/features/<功能名>/ui/<组件>/vN/`；**可点/可选控件须按场景自动推断并出齐多状态**（至少激活与未激活；交互件常含鼠标悬浮等；对齐 `MapleButton` 四态 / `TwoSpriteButton` 二态等原生契约，详见 [ui-photoshop.md §9](ui-photoshop.md#9-控件多状态与状态派生流水线)），先出 `normal` 再派生其它态，勿等用户逐态点名（歧义再问）；**完整 UI 须由可复用的通用小组件拼装；交付 PSD 须保留可编辑图层结构（小组件 / 文字 / 素材分开放置），不得只留一张合并终稿**；用户给过的客户端路径须落盘 `notes/client-path.md`；交付前过验收清单；入库仍走 orange-wz，禁止裸拷。
 17. **数据库操作先问再接、无同意禁写**：当 AI 需要**直接操作数据库**，或全流程验证 / 查询 / 更新涉及**库内数据**时，须先询问用户选用 [dbx](https://github.com/t8y2/dbx) 集成，或由用户自行提供 / 启用已有数据库 MCP（见「数据库操作与 dbx MCP」）。**未经用户明确同意，禁止任何 DDL / DML**（`INSERT` / `UPDATE` / `DELETE` / `CREATE` / `ALTER` / `DROP` / `TRUNCATE` / `REPLACE` / `MERGE` 等），仅允许**查询（SELECT / 只读）**。
+18. **原生还原主路径：逻辑 + IMG；截图仅备选**：凡「对照某项目 / 某版本客户端」「还原原生逻辑 / UI / 动画 / 交互」类需求，**默认且必须先**走 **REA → IDA → orange-wz（IMG/WZ）** 只读解析：用客户端逻辑（布局/动画状态机/交互）与资源节点定位信息（origin、帧序、UOL、控件矩形等）还原 UI 与动画；解析充分则直接给方案并 Plan。**原客户端截图对照是备选**：仅当主路径仍对不上、原因不明、或缺关键节点/版本差导致无法还原时，才用正确原端截图（可附 layout JSON）做视觉校准；禁止一上来就靠截图猜布局而跳过 REA/IDA/IMG。证据够则直接推荐；仍无法决定才交用户抉择。
 
-## 需求受理：思考 → 抉择 → 计划（Plan）
+## 需求受理：解析 → 分析 → 抉择 → 计划（Plan）
 
-用户输入功能开发内容后，按下列顺序执行（可只读探索代码以支撑决策，**不写业务实现**）：
+用户输入功能开发内容后，按下列顺序执行（可只读探索代码与 MCP 解析以支撑决策，**不写业务实现**）：
 
-### 阶段 0 — 全面思考（内部完成，对外给出摘要）
+### 阶段 0 — 全面思考 + 证据解析（内部完成，对外给出摘要）
 
 覆盖至少：目标与非目标、影响面（服务端/脚本/前端/WZ/插件/DB）、闭环 vs 预留、资源与跨版本同步、编码、验证方式、产物目录、对已有功能的触碰风险。
 
+**触发「对照 / 原生还原」时，阶段 0 必须含 MCP 三联只读解析**（能接则接，缺工具则记阻塞，禁止假装已解析）：
+
+| 优先级 | 层 | 工具 | 解析什么 |
+| --- | --- | --- | --- |
+| **主** | 行为 / 反汇编 | **REA**（[morluto/rea](https://github.com/morluto/rea) / `rea-agents`） | 布局与动画相关逻辑、状态机、调用关系；输出须带证据与局限 |
+| **主** | 精确定位 | **IDA MCP**（`user-ida-pro-mcp`） | 函数、xref、结构、改名校对、与已有 IDB 符号对齐；进制用 `int_convert` |
+| **主** | 资源定位 | **orange-wz**（IMG/WZ） | UI/动画节点树、origin/偏移、帧序、UOL、控件矩形与依赖；改前 query / dry-run |
+| **备选** | 视觉对照 | 原客户端**正确截图** + 下文「截图兜底」工具链 | 仅主路径对不上或原因不明时启用；用于校准观感与相对位置，**不得**替代主路径 |
+
+**信息源裁决**：UI / 动画的权威来源是「客户端逻辑 + IMG 定位」；截图只解决「主路径已尽仍不对」的残余差异。启用截图备选时须在 notes 写明：主路径已查结论、仍差什么、为何需要截图；并按「截图兜底（冒险岛客户端）」落盘 layout，避免每轮重截重定位。
+
+解析产出写入本功能 `docs/features/<功能名>/notes/` 与 `evidence/`（脱敏摘要即可），再进入分析归纳。
+
+### 阶段 0.5 — 分析归纳（对外给出对照结论）
+
+在抉择之前，先用一两段话给出：
+
+1. **已证实**：对照端/原生端实际怎么做（逻辑、UI 节点、动画帧、协议字段等）  
+2. **差异**：当前项目缺什么 / 多什么 / 版本差在哪  
+3. **推荐方案**：基于证据的默认改法（含影响面）  
+4. **仍不确定**：仅列出真正需要用户拍板的点（无则写「无待决项」）
+
+话术骨架（可压缩）：
+
+> 【解析摘要】已用 REA/IDA/IMG 对照 \<目标\>：\<关键结论 1–3 条\>。  
+> 【推荐】建议走 \<方案A\>，因为 \<证据依据\>。  
+> 【待你抉择】仅剩：\<选项…\> / 无待决项，将直接进入 Plan。
+
 ### 阶段 1 — 决策点交由用户抉择（阻塞点）
 
-将**需要拍板**或**不确定**的事项整理成选项（附简要利弊/推荐），等用户回复后再继续。典型包括但不限于：
+将**需要拍板**或**解析后仍不确定**的事项整理成选项（附简要利弊/推荐），等用户回复后再继续。典型包括但不限于：
 
 | 类型 | 示例 |
 | --- | --- |
-| 方案分叉 | A/B 实现路径、是否改存档结构、是否动公共 API |
+| 方案分叉 | A/B 实现路径、是否改存档结构、是否动公共 API；解析后两套等价原生路径需选一侧 |
 | 范围 | 本版闭环范围 vs 显式预留项 |
 | 资源 | 缺 IMG/文案/某版本客户端时：等待补齐 / 先预留接口；外观道具仅有图标时是否继续完整同步 |
+| 对照源 | 对照哪个客户端版本 / 哪份 IDB / 哪棵 WZ；缺对照端时等用户提供路径或暂停 |
 | 兼容 | 是否兼容旧号、是否同步多语言/多端目录 |
 | 风险 | 是否允许改已有玩法、是否需要配置开关 |
 | 交付 | 是否自动提交、产物放哪、文档粒度 |
 | 数据库 | 是否直接碰库 / 全流程含库内数据：集成 **dbx**，或用户自备数据库 MCP；若需写库是否明确授权 DDL/DML |
 
-无决策点时，简短说明「无待决项」并直接进入阶段 2。
+规则：
+
+- **能被 MCP 证据消解的问题，不要抛给用户**（例如节点路径、按钮态数量、某函数是否存在）。  
+- **只有价值/范围/风险类问题才阻塞等待**。  
+- 无决策点时，简短说明「无待决项」并直接进入阶段 2。
 
 ### 阶段 2 — 制定开发计划 + Plan 模式一次性完整任务
 
-用户抉择完成后：
+用户抉择完成（或确认无待决项）后：
 
 1. 切换或保持 **Plan 模式**，输出**一次性完整**任务计划（不要拆成多次零碎「先做一点再说」的计划会话）。
 2. 计划须可执行、可验收，建议结构：
-   - 目标与已确认决策摘要
+   - 目标与已确认决策摘要（含解析证据要点）
    - 任务分解（有序；含依赖；标注闭环/预留）
    - 涉及文件/模块/资源预估
-   - IDA / WZ MCP / 同步步骤（若需要）
+   - REA / IDA / WZ MCP / 同步步骤（若需要）
    - 验证门禁（单测、构建、手工点）
    - 产物与文档交付物
    - 风险与回滚
 3. **用户确认计划后**再进入 Agent 实现；实现阶段严格按计划执行，计划外改动先问用户。
 
-例外（可跳过完整 Plan，但仍应口头确认范围）：纯笔误/单行修复、用户明确说「直接改、不用计划」。
+例外（可跳过完整 Plan，但仍应口头确认范围）：纯笔误/单行修复、用户明确说「直接改、不用计划」。  
+例外**不免除**门禁 5/8/18：涉及二进制或 IMG 时仍须有证据，不得想象修改。
 
 ## 同会话未完成任务（防遗忘）
 
@@ -125,7 +162,7 @@ description: >-
 docs/features/<功能名>/
   README.md                 # 最终实现逻辑（必填）
   notes/                    # 调研笔记、节点语义、版本差异表；含 client-path.md（客户端路径记忆）
-  evidence/                 # IDA 截图/地址笔记、封包样例、MCP 查询摘要（脱敏）
+  evidence/                 # REA/IDA 反编译摘要与地址、封包样例、IMG 节点查询摘要（脱敏）
   patches/                  # diff、xml.diff、补丁脚本、dry-run 日志
   builds/                   # 本次构建产物索引（jar/hash、前端 dist 说明）；大文件可只留校验和与路径
   resources/                # 本功能新增/修改的资源清单（路径列表，不必复制整包 WZ）
@@ -147,10 +184,11 @@ docs/features/_native-samples/  # 跨功能原生 UI 样板库（色板/尺寸/�
 ```
 Task Progress:
 - [ ] 0. 识别项目类型与规范入口（仓库文档 / 本 skill）
-- [ ] 1. 全面思考；列出决策/不确定点 → 用户抉择（阻塞）
+- [ ] 0.5 对照/原生还原：REA → IDA → IMG 只读解析；写出解析摘要与推荐方案
+- [ ] 1. 全面思考；仅把解析后仍待决项 → 用户抉择（阻塞）；无待决则跳过
 - [ ] 2. Plan 模式：一次性完整开发计划 → 用户确认
 - [ ] 3. 按计划实现：代码 / 脚本 / 配置 / 资源 / i18n
-- [ ] 4. 特殊路径：插件→IDA；WZ/IMG/XML→MCP；UI 图→Photoshop MCP（ui-photoshop）；库内数据→先问 dbx / 自备 DB MCP（默认可读禁写）；跨版本→密钥/编码/兼容
+- [ ] 4. 特殊路径：插件→REA/IDA；WZ/IMG/XML→MCP；UI 图→Photoshop MCP（ui-photoshop）；库内数据→先问 dbx / 自备 DB MCP（默认可读禁写）；跨版本→密钥/编码/兼容
 - [ ] 5. 验证：单测 + 构建/打包
 - [ ] 6. 产物归档 + 最终实现逻辑文档
 - [ ] 7. 清理临时调试日志；保留上线级节点日志与完整注释
@@ -169,7 +207,7 @@ Task Progress:
 | 资源暂缺 / 某版本客户端未齐 | **预留**并写清接口 |
 | 仅本功能路径可闭环 | 直接闭环 + 产物归档 |
 
-**工具链就绪（开工前）**：先确认本需求所需环境与工具齐备（如 JDK 21、MySQL 8、Maven、Node/Yarn、VS2019、IDA Pro + `ida-pro-mcp`、`orange-wz` MCP、Photoshop MCP、dbx / 数据库 MCP、MySQL 启停工具）。缺工具时先补齐，或向用户说明阻塞并**显式预留**，禁止在缺工具状态下假装闭环；获取与接入见 [toolchain.md](toolchain.md)。涉及 UI 出图时另遵 [ui-photoshop.md](ui-photoshop.md)；涉及库操作时另遵下文「数据库操作与 dbx MCP」。
+**工具链就绪（开工前）**：先确认本需求所需环境与工具齐备（如 JDK 21、MySQL 8、Maven、Node/Yarn、VS2019、**REA（`rea-agents`）**、IDA Pro + `ida-pro-mcp`、`orange-wz` MCP、Photoshop MCP、dbx / 数据库 MCP、MySQL 启停工具）。缺工具时先补齐，或向用户说明阻塞并**显式预留**，禁止在缺工具状态下假装闭环；获取与接入见 [toolchain.md](toolchain.md)。涉及 UI 出图时另遵 [ui-photoshop.md](ui-photoshop.md)；涉及库操作时另遵下文「数据库操作与 dbx MCP」；涉及对照/原生还原时另遵「REA 与原生对照」。
 
 ## 分层规范（通用 + 项目适配）
 
@@ -188,7 +226,7 @@ Task Progress:
 
 ### 插件 / 客户端
 
-- 改前 IDA MCP 定位（函数、xref、结构、字符串）；改后复核。
+- 改前：**REA** 做行为/反汇编调查 → **IDA MCP** 精确定位（函数、xref、结构、字符串）并对齐已有 IDB；改后复核。
 - 中文老客户端 narrow 文本多为 **GBK**；禁止 UTF-8 中文源字面量直出 UI。
 - 证据不足先汇报，不臆造 hook。
 - **修改完成后自动同步到客户端**：将构建产物（如 `ijl15.dll`、自定义插件 dll/asi、配套配置等）复制/覆盖到用户当前使用的客户端目录（以项目约定或本会话已确认路径为准）；同步结果写入产物清单。
@@ -265,15 +303,105 @@ Task Progress:
 
 | 目标 | 工具 |
 | --- | --- |
-| 插件/二进制校准 | `user-ida-pro-mcp`（先读 schema） |
+| 客户端/插件行为调查、反汇编解读 | **REA**（`rea-agents` / MCP；先读 schema；见「REA 与原生对照」） |
+| 插件/二进制精确定位与校准 | `user-ida-pro-mcp`（先读 schema） |
 | WZ/IMG/XML / 密钥 | `user-orange-wz` 等（先读 schema） |
+| 截图元素定位（仅兜底） | **OmniParser-MCP**（首选）；漏检再用 **ui-annotator**；见「截图兜底」 |
 | 客户端 UI 位图绘制 / 重绘 / 生成 | `user-photoshop`（先读 schema；规范见 [ui-photoshop.md](ui-photoshop.md)） |
 | 数据库查询 / 可视化（经用户同意接入） | `dbx`（[t8y2/dbx](https://github.com/t8y2/dbx)；先读 schema；或用户自备数据库 MCP） |
 | 项目自带 patch 器 | 以该仓库文档为准 |
 
-- 写前先查；跨版本换密钥用专用转换，不猜 IV/userKey。
+- **对照 / 还原优先序**：REA（读懂逻辑）→ IDA（钉死）→ orange-wz（IMG 定位/帧）→ **仅必要时** OmniParser 截图 layout（漏检再 ui-annotator）→（出图才）Photoshop；写前先查。禁止截图优先于逻辑+IMG。
+- 跨版本换密钥用专用转换，不猜 IV/userKey。
 - 优化工具源码：高并发、高效率、低占用；正确性 > 速度；可测可回退。
 - **库操作安全**：默认只读；DDL/DML 须用户明确同意（门禁 17）。
+
+### REA 与原生对照
+
+仓库 / 包：[morluto/rea](https://github.com/morluto/rea)（npm：`rea-agents`）。REA 是给 Agent 用的逆向 MCP/CLI，可挂 Hopper / Ghidra / **IDA** / Kuna 等引擎；本规范以 **IDA 为冒险岛客户端首选 provider**（与现有 `ida-pro-mcp` 互补，不互相替代）。
+
+#### 何时必须启用
+
+- 对照另一项目 / 另一版本客户端实现同类功能  
+- 还原原生逻辑、UI 交互、动画/特效播放、协议编解码等「原始客户端已有」的能力  
+- 插件 hook、偏移、签名、封包结构不确定时  
+
+#### 与 IDA / IMG 的分工
+
+| 工具 | 擅长 | 不替代 |
+| --- | --- | --- |
+| REA | 调查叙事、伪代码/汇编取证、字符串与调用链、带局限说明的结论 | 不替代已命名 IDB 的精细 xref/改名/patch |
+| IDA MCP | 精确地址、xref、结构、改名、headless 校对、补丁前复核 | 不替代 IMG 节点语义 |
+| orange-wz | UI/Effect/动画帧、UOL、道具依赖树 | 不替代二进制控制流 |
+
+#### 提高 REA 对冒险岛客户端解读质量（实践优先级）
+
+1. **Provider 选 IDA + 预命名 IDB**：空白 Ghidra/裸 exe 解读差；优先打开已命名的 MapleStory IDB（含 `CInPacket`/`COutPacket`、`CWvsContext`、`CUI*`、Stage/Field OnPacket 等）。REA 经 `REA_ANALYSIS_PROVIDER=ida` + `REA_IDA_MCP_CONFIG` 挂接现有 IDA MCP。  
+2. **符号基建先于提问**：用社区 IDC / 命名脚本先批量识别 Decode/Encode、OnPacket 分发；再让 REA/IDA 回答业务问题。  
+3. **字符串锚点（注意 GBK）**：用 UI 文案、窗体类名、错误提示定位 `CUI*` / Dialog；中文客户端字符串检索须按 GBK/项目编码，勿只用 UTF-8 关键词空转。  
+4. **封包辅助**：SpiritIDAPlugin / MaplePacketPuller 一类从伪代码抽 In/Out 结构；结果进 `evidence/`，再对照服务端 encode。  
+5. **资源侧交叉验证**：REA/IDA 找到「播动画 / 开 UI」后，立刻用 orange-wz 核对对应 `UI*.img` / `Effect*.img` 的 origin/帧序/UOL，用逻辑+资源定位还原布局与动画；避免只还原逻辑却丢资源契约。  
+6. **截图备选（非默认）**：主路径结论与实机观感仍不一致、或原因不明时，再走下文「截图兜底」；notes 须记录启用原因。禁止未做 REA/IDA/IMG 就靠截图猜。  
+7. **大二进制超时**：MapleStory.exe 体积大，提高 provider 启动超时（如 `REA_GHIDRA_STARTUP_TIMEOUT_MS` / Hopper 同类变量；IDA 侧保证 idb 已分析完成再问）。  
+8. **证据落盘**：每次关键反编译结论写入 `evidence/`（函数名、地址、伪代码摘要、局限）；后续会话先读产物再复析，减少重复烧上下文。  
+9. **Schema 档位**：默认 compact 输入 schema 省上下文；需要完整字段说明时再开 `REA_MCP_INPUT_SCHEMA_PROFILE=full`。  
+10. **禁止无证据移植**：开源服逻辑只能当假说，必须以本机客户端 REA/IDA/IMG 证据校准后再写方案。
+
+接入与校验见 [toolchain.md](toolchain.md)「REA」节。
+
+### 截图兜底（冒险岛客户端）
+
+> **定位**：仅门禁 18 / 阶段 0「备选」触发。游戏客户端无 DOM，须用**纯视觉**解析；权威布局仍以逻辑+IMG 为准，截图用于消解残余视觉差异。
+
+#### 选用结论（本 skill 默认）
+
+| 档位 | 工具 | 何时用 |
+| --- | --- | --- |
+| **首选自动** | [OmniParser](https://github.com/microsoft/OmniParser) + [OmniParser-MCP](https://github.com/cute-aaa/OmniParser-MCP) | 对原端 **1x** 正确截图做元素检测，拿 bbox / OCR / 可点击性；一次解析 → 落盘 JSON，后续会话只读文件 |
+| **精修兜底** | [ui-annotator](https://github.com/ytori/ui-annotator) | OmniParser 漏检像素风小按钮、页签、相似色块时，人手画框校正后导出 JSON |
+| 不优先 | SlimSnap / kira-mcp 等 | 偏 Web 或「当场点屏」；不如「解析一次、layout 复用」贴合本仓库产物习惯 |
+
+选型理由：冒险岛是自绘 UI，OmniParser 不依赖无障碍树；MCP 可直接给 Cursor 用；再加 ui-annotator 补像素风漏检。
+
+#### 采集规范
+
+1. **触发**：仅主路径（REA/IDA/IMG）已尽仍对不上，或用户明确要求视觉对照。  
+2. **截图**：原客户端正确画面；优先 **客户区 1x**、无拉伸/无额外 HUD 遮挡；文件放入 `docs/features/<功能名>/evidence/screens/`。  
+3. **解析**：有 OmniParser-MCP 则 `parse_screen`（或等价）对截图路径解析；无 MCP 时可用官方 Gradio/HTTP `/parse/`，仍须把结构化结果落盘。  
+4. **落盘（一次解析、多次使用）**：写入  
+   `docs/features/<功能名>/notes/layout-<窗体或场景>.json`  
+   之后对话**禁止**因同一窗体反复截图重定位，除非分辨率/版本/皮肤变了或用户要求重采。  
+5. **与 IMG 对齐**：layout 中元素尽量标注推测的 WZ 节点路径；能和 orange-wz 对上的以 IMG 坐标校正视觉框。  
+6. **启用记录**：同目录或 `notes/screenshot-fallback.md` 写清：主路径结论、仍差什么、截图文件名、解析工具与日期。
+
+#### layout JSON 最小约定
+
+```json
+{
+  "schema_version": 1,
+  "source": "screenshot-fallback",
+  "client": { "version": "v083", "scale": "1x", "window": "CUIStatusBar" },
+  "image": { "path": "evidence/screens/statusbar.png", "width_px": 1024, "height_px": 768 },
+  "parser": { "tool": "omniparser-mcp", "refined_by": null },
+  "why_fallback": "IMG origin 与实机关闭钮相对位置不一致，原因未明",
+  "elements": [
+    {
+      "id": "e1",
+      "name": "btClose",
+      "type": "button",
+      "bbox_norm": [0.92, 0.04, 0.05, 0.05],
+      "bbox_px": [942, 31, 51, 38],
+      "wz_hint": "UI/StatusBar.img/.../BtClose",
+      "content": ""
+    }
+  ]
+}
+```
+
+- `bbox_norm` 为相对整图的 `[x, y, w, h]`（0–1），换分辨率时优先用它还原。  
+- OmniParser 粗结果可先写入；ui-annotator 精修后把 `refined_by` 标为 `ui-annotator` 并覆盖同文件（可留 `.omni.json` 备份）。
+
+接入与安装见 [toolchain.md](toolchain.md)「截图兜底 / OmniParser」节。
 
 ### 数据库操作与 dbx MCP
 
@@ -327,9 +455,11 @@ Task Progress:
 
 ### 工具接入要点
 
+- **REA（rea-agents）**：`npx rea-agents setup`（或全局 `npm i -g rea-agents`）注册 MCP 与工作流；Node 版本以官方为准（常见 22/24/26 安全线）。原生分析挂 **IDA** 时配置 `REA_ANALYSIS_PROVIDER=ida` 与 `REA_IDA_MCP_CONFIG` 指向上游 IDA MCP 注册 JSON。详见 [toolchain.md](toolchain.md) REA 节。
+- **截图兜底（OmniParser-MCP）**：仅主路径不足时启用；安装 OmniParser 服务 + [OmniParser-MCP](https://github.com/cute-aaa/OmniParser-MCP) 代理；解析结果必须写入 `notes/layout-*.json`。漏检用 [ui-annotator](https://github.com/ytori/ui-annotator) 精修。详见 [toolchain.md](toolchain.md)「截图兜底」。
 - **IDA MCP（ida-pro-mcp）**：需 IDA Pro 8.3+（推荐 9；Free 不支持）+ Python 3.11+ + uv + 激活 idalib；通用 MCP 客户端用 `ida-pro-mcp --config` 生成配置接入；headless 模式**每次调用须显式带 `database`**；进制转换一律用 `int_convert`，不自行换算。
 - **orange-wz MCP**：用 `ensure-mcp` 启动，端口 **10012–10029 自动顺延**；实际端点按 `mcp-runtime/endpoint.json` → `active-port.txt` → 回退 `http://127.0.0.1:10012/mcp` 解析；改 live `.img` 前先关客户端，**禁止 `save_as` 回写 loaded 根**，落盘用「另存 → 原子替换」。
-- **Photoshop MCP**：接入与路径见 [toolchain.md §7](toolchain.md#7-photoshop-mcp)（`~/.cursor/mcp.json` 的 `photoshop` / 工具侧 `user-photoshop`）；会话首次 `photoshop_ping`；出图前读 [ui-photoshop.md](ui-photoshop.md) 交互剧本、prompt 模板、状态派生与组件化/PSD；样式裁决 → 样板/路径 → 小组件生成 → 拼装 → 先 `normal` 再派生多状态 → preview 验收 → `vN` 导出（PNG + psd）；入库仍走 orange-wz。
+- **Photoshop MCP**：接入与路径见 [toolchain.md §7](toolchain.md#7-photoshop-mcp)（`~/.cursor/mcp.json` 的 `photoshop` / 工具侧 `user-photoshop`）；会话首次 `photoshop_ping`；出图前读 [ui-photoshop.md](ui-photoshop.md) 交互剧本、prompt 模板、多状态推断（§9）与组件化/PSD；样式裁决 → 样板/路径 → 小组件生成 → 拼装 → **按场景推断状态清单** → 先 `normal` 再派生多状态 → preview 验收 → `vN` 导出（PNG + psd）；入库仍走 orange-wz。
 - **dbx MCP**：接入与路径见 [toolchain.md §8](toolchain.md#8-dbx数据库可视化--mcp)；触发前先问「集成 dbx / 自备 DB MCP」；同意集成后再问「AI 协助下载 / 用户自下」；装完后自动写入全局 `~/.cursor/mcp.json` 的 `dbx` 项；默认只读，DDL/DML 须另获明确同意。
 - 各工具的获取、构建、启动与客户端配置细节见 [toolchain.md](toolchain.md)。
 
@@ -341,7 +471,9 @@ Task Progress:
 | 前端 | 类型检查 + 必要构建 |
 | 协议/存档/启停 | 补充回归说明（登录、进服、存档等） |
 | WZ/资源 | verify / dry-run / 抽样节点 |
-| 插件 | IDA 校对 + 客户端验证步骤说明 |
+| 插件 | REA/IDA 校对 + 客户端验证步骤说明 |
+| 对照/原生还原 | 解析摘要已归档；方案与证据一致；IMG 抽样与二进制结论交叉核对 |
+| 截图兜底（若启用） | 已注明启用原因；`layout-*.json` 已落盘；后续未对同一窗体重复盲截；能对 IMG 的已校正 |
 | 客户端 UI 图 | 按 ui-photoshop §13 验收清单：样式、尺寸/scale、多状态、组件化拼装、PSD 分层、禁区观感、样板并排、版本目录（含 psd）；入库则抽样节点 |
 | 库内数据验证 | 已获用户通道抉择（dbx / 自备 MCP / 暂不碰库）；写库须另有明确同意；查询结果可记入 evidence（脱敏） |
 
@@ -356,6 +488,8 @@ Task Progress:
 
 ## 闭环定义（Definition of Done）
 
+- [ ] 若对照/原生还原：已完成 REA→IDA→IMG 解析摘要与推荐方案；仅剩真正待决项才交用户
+- [ ] 若启用截图兜底：已用 OmniParser（必要时 ui-annotator）并落盘 `notes/layout-*.json`；启用原因已记录
 - [ ] 决策点已由用户抉择（或确认无待决项）
 - [ ] Plan 模式完整计划已确认后才实现
 - [ ] 同会话未完成项：已续作完成，或已按用户「先不做」暂停并记录
@@ -365,31 +499,32 @@ Task Progress:
 - [ ] 配置 / 迁移 / i18n 齐全
 - [ ] 未擅自改无关功能
 - [ ] 单测与构建通过（或阻塞已说明）
-- [ ] 插件/资源已经 IDA 或 MCP 校准
+- [ ] 插件/资源已经 REA/IDA 或 MCP 校准
 - [ ] 插件已同步至客户端（占用冲突已按用户策略处理）
 - [ ] 跨端/跨版本同步已评估
 - [ ] 道具资源完整（或外观仅图标等情形已获用户确认并预留）
-- [ ] 若涉及客户端 UI 图：已按 [ui-photoshop.md](ui-photoshop.md) 走完交互剧本（样板/路径记忆、1x 默认、组件化拼装、normal→派生、§13 验收）；版本目录含 PNG + `.psd` + manifest（含目标节点路径、psd 路径、组件列表）齐全；需入库则已走 orange-wz
+- [ ] 若涉及客户端 UI 图：已按 [ui-photoshop.md](ui-photoshop.md) 走完交互剧本（样板/路径记忆、1x 默认、组件化拼装、§9.0 场景推断多状态、normal→派生、§13 验收）；版本目录含 PNG + `.psd` + manifest（含目标节点路径、psd 路径、组件列表）齐全；需入库则已走 orange-wz
 - [ ] 若涉及库内数据：已询问并确认通道（dbx / 自备 DB MCP / 暂不碰库）；写库操作已获明确同意；未授权则仅只读查询
-- [ ] **产物已归档**（文档 + evidence/patches/清单）
+- [ ] **产物已归档**（文档 + evidence/patches/清单；含逆向解析摘要若适用）
 - [ ] 最终实现逻辑文档已补
 - [ ] 原子提交（若需要）
 
 ## 额外原则
 
-1. **证据驱动**：无文件/IDA/MCP 证据不改协议与数值字段。  
-2. **兼容优先**：存档与进度变更要有迁移或兼容策略。  
-3. **配置开关**：高风险玩法可关可回滚。  
-4. **爆炸半径**：最小改动面。  
-5. **脚本与资源一致**：NPC/任务/传送门与 String/Quest 等同步。  
-6. **不发明客户端能力**：客户端无 UI/协议则服务端不假装支持。  
-7. **全局复用**：方法论与模板可跨项目；具体路径与映射以当前仓库为准。  
-8. **沟通**：删节点、换密钥、不确定兼容性——先问再做。  
-9. **库安全**：无用户同意不写库；工具已放开写权限也不等于本会话已授权。
+1. **证据驱动**：无文件/REA/IDA/MCP 证据不改协议与数值字段。  
+2. **先解析再抉择**：对照项目与原生还原必须先证据后选项；能消解的不确定不丢给用户。  
+3. **兼容优先**：存档与进度变更要有迁移或兼容策略。  
+4. **配置开关**：高风险玩法可关可回滚。  
+5. **爆炸半径**：最小改动面。  
+6. **脚本与资源一致**：NPC/任务/传送门与 String/Quest 等同步。  
+7. **不发明客户端能力**：客户端无 UI/协议则服务端不假装支持；以 REA/IDA/IMG 证明「原生确有」后再实现；截图只作主路径失败后的视觉备选。  
+8. **全局复用**：方法论与模板可跨项目；具体路径与映射以当前仓库为准。  
+9. **沟通**：删节点、换密钥、不确定兼容性——先问再做。  
+10. **库安全**：无用户同意不写库；工具已放开写权限也不等于本会话已授权。
 
 ## 延伸阅读
 
 - [feature-doc-template.md](feature-doc-template.md)
 - [checklist.md](checklist.md)
-- [toolchain.md](toolchain.md) — 配套工具链集成（服务端 / 客户端 / 插件 / IDA MCP / orange-wz MCP / Photoshop MCP / dbx MCP / MySQL 启停工具）
+- [toolchain.md](toolchain.md) — 配套工具链集成（服务端 / 客户端 / 插件 / REA / IDA MCP / 截图兜底 OmniParser / orange-wz MCP / Photoshop MCP / dbx MCP / MySQL 启停工具）
 - [ui-photoshop.md](ui-photoshop.md) — 客户端 UI 绘制规范（交互剧本、样板库、prompt 模板、状态派生、组件化/PSD、验收与入库）；接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp)

@@ -17,6 +17,8 @@
 | 安装客户端 | [3. 客户端](#3-客户端) |
 | 编译并部署插件 | [4. 插件 BeiDou-ijl15](#4-插件-beidou-ijl15) |
 | 让 AI 能读 IDA | [5. IDA MCP（ida-pro-mcp）](#5-ida-mcpida-pro-mcp) |
+| 让 AI 用 REA 做逆向调查 | [5.7 REA（rea-agents）](#57-rearea-agents) |
+| 截图元素定位（仅兜底） | [5.8 截图兜底（OmniParser）](#58-截图兜底omniparser) |
 | 让 AI 能改 WZ/IMG | [6. orange-wz（资源修改器 + MCP）](#6-orange-wz资源修改器--mcp) |
 | 让 AI 能画客户端 UI | [7. Photoshop MCP](#7-photoshop-mcp) |
 | 让 AI 查 / 看数据库 | [8. dbx（数据库可视化 + MCP）](#8-dbx数据库可视化--mcp) |
@@ -37,7 +39,8 @@
 | MySQL | **8.x**（低于 8 不支持） | 服务端数据库 |
 | Yarn | 1.x | `gms-ui` 包管理 |
 | Visual Studio | **2019** + Windows SDK 10 + 工具集 **v142** | 插件 BeiDou-ijl15 |
-| IDA Pro | **8.3+（推荐 9）**，**IDA Free 不支持** | IDA MCP 逆向校准 |
+| IDA Pro | **8.3+（推荐 9）**，**IDA Free 不支持** | IDA MCP / REA 原生 provider |
+| REA（rea-agents） | 官方要求的 Node 22/24/26 安全线 | 客户端行为调查 / 反汇编解读 MCP |
 | Adobe Photoshop | 本机已安装（示例：Photoshop 2024） | Photoshop MCP 出图 |
 | Node.js | **v20.15.0 LTS**（`npx` 可用） | `gms-ui`；Cursor 侧 Photoshop MCP（`npx @alisaitteke/photoshop-mcp`）；dbx MCP（`npx @dbx-app/mcp-server`） |
 | Python | **3.11+** | ida-pro-mcp；部分环境的 photoshop-mcp-server |
@@ -58,6 +61,8 @@
 | 2 | 客户端 | v083 客户端（与服务端配套发布） | 同一 Releases 页（见下） | `BeiDou-ClientV17.7z` |
 | 3 | 插件 BeiDou-ijl15 | `ijl15.dll` 劫持插件（汉化 / 分辨率 / 上限突破等） | https://github.com/BeiDouMS/BeiDou-ijl15 | `out/Release/ijl15.dll` |
 | 4 | IDA MCP | 让 AI 读 / 改 IDA Pro 的 MCP 服务 | https://github.com/mrexodia/ida-pro-mcp | SSE **8744** / headless **8745**（本机 Cursor 配置也可能是 HTTP 其它端口） |
+| 4b | REA | 逆向调查 MCP/CLI（可挂 IDA/Ghidra/Hopper/Kuna） | https://github.com/morluto/rea（npm：`rea-agents`） | stdio MCP（`npx rea-agents` / `rea`）；原生侧常挂接 IDA MCP |
+| 4c | 截图兜底 | 原端截图元素 bbox 解析（仅逻辑+IMG 不足时） | OmniParser + [OmniParser-MCP](https://github.com/cute-aaa/OmniParser-MCP)；精修 [ui-annotator](https://github.com/ytori/ui-annotator) | OmniParser HTTP + MCP stdio；layout JSON 落盘 |
 | 5 | orange-wz | WZ / IMG 资源编辑器 **+ MCP 服务** | https://github.com/gujichu/orange-wz | HTTP MCP **10012–10029** |
 | 6 | Photoshop MCP | 让 AI 驱动 Adobe Photoshop 绘制 / 生成客户端 UI 图 | npm：`@alisaitteke/photoshop-mcp`（Cursor）；或本机 `photoshop-mcp-server`（CodeBuddy 等） | **stdio**（无固定端口）；Cursor 工具侧标识常为 `user-photoshop` |
 | 7 | dbx | 数据库可视化客户端 **+ MCP**（查表 / 执行 SQL；须用户同意后接入） | https://github.com/t8y2/dbx | **stdio**（`npx @dbx-app/mcp-server`）；权限在 DBX「设置 → MCP」 |
@@ -262,6 +267,96 @@ uv run idalib-mcp --stdio                          # stdio 客户端
 - [ ] `ida-pro-mcp --config` 能输出配置
 - [ ] MCP 客户端中能看到 IDA 工具
 - [ ] 能成功打开一个 `.exe` / `.dll` 并反编译
+
+### 5.7 REA（rea-agents）
+
+**定位**：[REA](https://github.com/morluto/rea)（Reverse Engineer Anything）把逆向能力以 MCP/CLI 交给 Agent：调查本机二进制行为、反编译/汇编取证，并返回**带证据与局限**的结论。对冒险岛客户端，推荐 **REA + IDA provider**，与直接调用 `ida-pro-mcp` 互补：
+
+- **REA**：先读懂「原生怎么做」（调查叙事、证据链）  
+- **IDA MCP**：再钉死地址 / xref / 改名 / 补丁前校对  
+- **orange-wz**：交叉验证 UI / 动画 IMG 节点  
+
+#### 安装与接入
+
+```bash
+# 一次性注册到 Cursor 等 Agent（会改 MCP 配置，先审阅 diff）
+npx rea-agents setup
+
+# 或全局安装 CLI
+npm install --global rea-agents
+rea --help
+rea update
+```
+
+挂接已有 IDA MCP（概念配置，路径按本机替换；细则见上游 `docs/ida-provider.md`）：
+
+```bash
+# 指向上游 IDA MCP 注册 JSON
+set REA_IDA_MCP_CONFIG=C:\path\to\ida-mcp.json
+set REA_ANALYSIS_PROVIDER=ida
+```
+
+> Windows 大客户端分析前：先在 IDA 里打开**已分析/已命名**的 IDB，再让 REA/Agent 提问；不要对未分析的裸 `MapleStory.exe` 空转。
+
+#### 提高 MapleStory 解读质量（建议）
+
+| 手段 | 说明 |
+| --- | --- |
+| 预命名 IDB | 使用带 `CInPacket`/`COutPacket`、OnPacket、`CUI*` 等命名的 IDB，显著优于空白库 |
+| IDC / 命名脚本 | 批量识别 Decode/Encode 后再问业务问题 |
+| GBK 字符串锚点 | 中文 UI 文案按 GBK 检索，定位窗体类 |
+| 封包辅助插件 | SpiritIDAPlugin / MaplePacketPuller 抽包结构，结果进 `evidence/` |
+| IMG 交叉验证 | 逻辑结论必须用 orange-wz 核对 UI/Effect 帧与 UOL |
+| 超时与体积 | 大 exe 提高 provider 启动超时；确保 IDB 分析完成 |
+| 证据归档 | 反编译摘要写入 `docs/features/<功能>/evidence/`，跨会话复用 |
+| 开源服仅作假说 | HeavenMS 等逻辑须经本机客户端证据校准 |
+
+#### 校验点
+
+- [ ] `npx rea-agents setup` 后 Cursor MCP 可见 REA 工具
+- [ ] `REA_ANALYSIS_PROVIDER=ida` 且能对已打开 IDB 反编译
+- [ ] 一次「对照原生 UI/逻辑」任务能产出解析摘要（含局限）并落入 `evidence/`
+
+### 5.8 截图兜底（OmniParser）
+
+**定位**：冒险岛客户端**无 DOM**，当 REA/IDA/IMG 主路径仍对不上时，用纯视觉从**原端正确截图**采集元素位置。规范正文见 skill「截图兜底（冒险岛客户端）」。
+
+| 档位 | 仓库 | 作用 |
+| --- | --- | --- |
+| 首选自动 | [microsoft/OmniParser](https://github.com/microsoft/OmniParser) + [cute-aaa/OmniParser-MCP](https://github.com/cute-aaa/OmniParser-MCP) | 截图 → 元素列表 + bbox；Cursor 经 MCP 调用 |
+| 精修 | [ytori/ui-annotator](https://github.com/ytori/ui-annotator) | 像素风小控件漏检时手动画框，导出 JSON 覆盖 layout |
+
+#### 安装要点（概念）
+
+1. 按官方文档安装 OmniParser（建议 GPU；CPU 可用但慢），启动 `omniparserserver`（常见本机 HTTP，如 `127.0.0.1:8010`）。  
+2. 克隆 OmniParser-MCP，在 `~/.cursor/mcp.json` 增加 stdio 项，设置 `OMNIPARSER_API_URL` 指向上述服务（路径按本机替换）：
+
+```json
+"omniparser": {
+  "command": "python",
+  "args": ["D:\\tools\\OmniParser-MCP\\omniparser_mcp.py"],
+  "env": {
+    "OMNIPARSER_API_URL": "http://127.0.0.1:8010"
+  }
+}
+```
+
+3. 重载 MCP 后应能看到 `parse_screen` / `omniparser_status`（以该仓库当前 schema 为准）。  
+4. ui-annotator：本地打开截图手标，导出 JSON 后按 skill 的 `layout-*.json` 约定写入功能 `notes/`。
+
+#### 与产物目录
+
+```text
+docs/features/<功能名>/
+  evidence/screens/     # 原端 1x 正确截图（勿反复覆盖无版本）
+  notes/layout-*.json   # 一次解析多次复用；含 bbox_norm / wz_hint / why_fallback
+```
+
+#### 校验点
+
+- [ ] OmniParser 服务 `/probe/` 或 MCP `omniparser_status` 正常  
+- [ ] 对一张客户端截图能返回元素 bbox  
+- [ ] 结果已写入 `notes/layout-*.json`，且 notes 写明为何启用截图兜底  
 
 ---
 
@@ -675,11 +770,11 @@ Photoshop / dbx 若用 stdio，按 Claude Code 文档用 `command`/`args` 方式
 1. 启动 MySQL（NapMysqlTool 或系统服务），确认 3306 可用、MySQL 8
 2. 启动服务端 BeiDou-Server，确认监听 8484 / 8686
 3. 启动 orange-wz MCP（ensure-mcp），确认 endpoint.json 端口可用
-4. 启动 IDA（如需逆向），确认 ida-pro-mcp 已装载到 MCP 客户端
+4. 启动 IDA（如需逆向），确认 ida-pro-mcp 已装载；对照/原生还原时一并确认 REA MCP 可用且 provider=ida
 5. 需画客户端 UI 时：启动 Adobe Photoshop，确认 photoshop MCP 已加载（Cursor：user-photoshop）
 6. 需查 / 验库内数据时：确认用户已抉择通道；若用 dbx，启动 DBX 桌面端并确认 mcp.json 已注入 dbx
 7. 启动游戏客户端，指向本地服务端
-8. 在 AI 客户端中确认 MCP 工具列表齐全（含 photoshop_*；若已接入则含 dbx）
+8. 在 AI 客户端中确认 MCP 工具列表齐全（含 REA（若已装）、ida、orange-wz、photoshop_*；若已接入则含 dbx）
 ```
 
 ---
@@ -693,6 +788,8 @@ Photoshop / dbx 若用 stdio，按 Claude Code 文档用 `command`/`args` 方式
 - [ ] Visual Studio 2019 + SDK10 + v142（如需编译插件）
 - [ ] IDA Pro 8.3+/9 + Python 3.11+ + uv + idalib 已激活（如需逆向）
 - [ ] `ida-pro-mcp` 已接入，且 MCP 客户端已装载
+- [ ] （推荐）REA（`rea-agents`）已 setup；对照/原生还原时 `REA_ANALYSIS_PROVIDER=ida` 可用
+- [ ] （可选兜底）OmniParser 服务 + OmniParser-MCP 已接入；截图 layout 约定已理解
 - [ ] orange-wz 已构建，`ensure-mcp` 返回 OK，端点已写入 MCP 客户端配置
 - [ ] Adobe Photoshop 可启动；`~/.cursor/mcp.json`（或 CodeBuddy）中 `photoshop` 配置正确；`photoshop_ping` 可用
 - [ ] （可选）用户已同意并接入 dbx：桌面端已连目标库；`mcp.json` 有 `dbx`；DBX「设置 → MCP」为预期档位（建议只读）
