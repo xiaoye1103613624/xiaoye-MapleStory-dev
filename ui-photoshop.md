@@ -29,8 +29,9 @@
 | 4 | **版本目录**（§11） | 首次 `v1`，改动递增 `vN`；禁止覆盖旧版 |
 | 5 | **小组件生成**（§7–8、§10） | 用 prompt 骨架优先产出**可复用通用小组件**（边框角/边、底板、页签、按钮零件、关闭钮等），避免一张完整图烤死 |
 | 6 | **组件化拼装**（§10） | 在 PSD 内用小组件拼装整窗/整钮；保留可编辑图层（小组件 / 文字 / 素材）与画布旁「素材区」 |
+| 6.5 | **布局契约**（§15 / [ui-layout-qa.md](ui-layout-qa.md)） | 完整窗/面板：写 `layout:`（regions / overlays / sibling_rules）；先蒙版再摆上层；叠层几何过 L1–L5 |
 | 7 | **状态派生**（§9） | **先按场景推断状态清单**（§9.0：点击类激活/未激活、悬停等；对齐 MapleButton 四态 / TwoSpriteButton 二态）；再优先 PS 规则从 `normal` 派生；不像原生再单态 AI 重生成 |
-| 8 | **preview 验收**（§13） | `photoshop_get_preview` + 对照清单逐项过；不合格迭代 |
+| 8 | **preview 验收**（§13 + §15） | `photoshop_get_preview` + 对照清单与布局 PASS/FAIL 表；不合格迭代 |
 | 9 | **导出 vN**（§10–11） | PNG **与对应 `.psd`** → `docs/features/<功能>/ui/<组件>/vN/` + `manifest.md`（含 psd 路径、组件列表） |
 | 10 | **（可选）入库**（§12） | orange-wz：load → 写节点 → `save_as` → 原子替换 |
 
@@ -183,6 +184,7 @@ skill 包本身不附带像素资源；Agent 在业务项目中维护上述目�
 - 关闭钮一般在标题栏右上
 - 页签在内容区顶部；选中页签与内容底衔接无缝
 - 滚动条：上/中/下/滑块分件，勿做成现代细条
+- **叠层几何**：上层须落在下层背景色区 / 内容安全区内；相邻对齐与边距见 **§15** 与 [ui-layout-qa.md](ui-layout-qa.md)
 
 ---
 
@@ -408,11 +410,15 @@ docs/features/<功能名>/ui/<组件名>/v2/
   - BtClose/…（关闭钮，若有）
   - …（滚动条、分隔线等按实际列出）
 - 生成说明：小组件生成 → 拼装 → normal 派生 / 单态重生成记录
-- 验收：§13 清单已过 / 未过项
+- layout:（完整窗/面板**必填**；见 §15 / [ui-layout-qa.md](ui-layout-qa.md)）
+  - content_regions / overlays / sibling_rules / grid / tol_px
+- 布局验收：Layout QA PASS/FAIL 表路径或内嵌摘要
+- 验收：§13 + §15 清单已过 / 未过项
 ```
 
 **目标节点路径**：已知时必须写入，便于 §12 入库；未知则标「待定」并在功能 README 跟踪。  
-**psd / 组件列表**：完整 UI 必填；极简单图标且确无分层必要时，在生成说明写清例外原因。
+**psd / 组件列表**：完整 UI 必填；极简单图标且确无分层必要时，在生成说明写清例外原因。  
+**layout**：完整窗体 / 面板 / 对话框必填；极简单独图标可写「无叠层，免 layout」。
 
 ---
 
@@ -487,25 +493,63 @@ Agent **必须**在交付前逐项执行；任一项不合格 → 迭代后再�
 - [ ] 已写入 `docs/features/<功能名>/ui/<组件>/vN/`（PNG + `.psd` + `manifest.md`）
 - [ ] 需入库：已走 §12 orange-wz 并抽样验证（仅 PNG 节点）
 
+### 13.5 布局 / 叠层几何（完整窗必过）
+
+细则：[ui-layout-qa.md](ui-layout-qa.md)；轻量 skill：`maplestory-ui-layout-qa`。
+
+- [ ] `manifest` 已含 `layout:`（regions / overlays / sibling_rules），或已注明「无叠层，免 layout」
+- [ ] 拼装时曾用 region 蒙版（或等价标尺）约束上层位置
+- [ ] L1 色区归属、L2 安全区/裁切、L3 边距网格、L4 兄弟对齐、L5 原生习惯 — 均有 PASS/FAIL 表
+- [ ] 无 FAIL 项残留；建议修正已落实并复检
+
 ---
 
 ## 14. Photoshop MCP 工作流（接入摘要）
 
 **接入路径与配置模板（必读）**：[toolchain.md §7](toolchain.md#7-photoshop-mcp)。
 
-**推荐**：出图前先读本文件 **§1 剧本、§7 模板、§9 多状态（含 §9.0 场景推断）、§10 组件化/PSD**，再调 MCP。
+**推荐**：出图前先读本文件 **§1 剧本、§7 模板、§9 多状态（含 §9.0 场景推断）、§10 组件化/PSD、§15 布局**，再调 MCP。
 
 - Cursor 配置键名多为 `photoshop`；工具侧常为 **`user-photoshop`**
 - 传输 **stdio**；**调用前先读** schema（`mcps/user-photoshop/tools/`）
 - 会话首次：`photoshop_ping` → 改文档前 `photoshop_get_state` → 生成后 `photoshop_get_preview`
 - 允许 AI 生成 **小组件 / normal**；完整图优先拼装（§10）；其它态优先派生（§9）
 - 默认 MCP 导出目录仅作中转 → 必须整理进 `ui/.../vN/`（含 `.psd`）
-- 最终交付以版本目录（PNG + psd）+ `manifest.md` + §13 清单为准
+- 最终交付以版本目录（PNG + psd）+ `manifest.md` + §13 / §15 清单为准
+
+---
+
+## 15. 布局契约与叠层审美（摘要）
+
+完整规则、提示词与 PASS/FAIL 表格式见 **[ui-layout-qa.md](ui-layout-qa.md)**。独立触发 skill：`maplestory-ui-layout-qa`。
+
+### 15.1 核心原则
+
+1. **下层定区、上层入区**：背景素材的标题条 / 羊皮纸 / 灰底等色块 = `content_regions`；按钮、标题、列表只能落在对应区内。  
+2. **clip 区不溢出**：上传区、列表、功能内容 `clip: true` 时不得画出 padding 内缩矩形。  
+3. **网格边距**：默认 4/8px；对齐误差 1x ≤ 1px。  
+4. **兄弟对齐显式化**：底对齐 / 左对齐 / 居中等写入 `sibling_rules`，禁止同排混用。  
+5. **验收可审计**：必须输出 Layout QA PASS/FAIL 表，禁止「看起来还行」。
+
+### 15.2 拼装口令（缩略）
+
+```text
+先贴 bg → 半透明 region 蒙版 → 再放 overlays；
+控件中心落在 fill_hint 色带内；clip 不溢出；sibling 同对齐 + 4/8 gap。
+```
+
+### 15.3 与绘制剧本的衔接
+
+- 步 6 拼装时同步建 `layout:` 与蒙版层  
+- 步 8 preview 时跑 §13.5 / ui-layout-qa §4  
+- 极简单独图标可免 layout，须在 manifest 注明  
 
 ---
 
 ## 延伸阅读
 
 - [SKILL.md](SKILL.md) — 主规范门禁与闭环
+- [ui-layout-qa.md](ui-layout-qa.md) — 布局契约 / 色区安全区 / 对齐校验全文
+- [maplestory-ui-layout-qa/SKILL.md](maplestory-ui-layout-qa/SKILL.md) — 布局校验独立 skill
 - [toolchain.md](toolchain.md) — Photoshop / orange-wz 接入
 - [checklist.md](checklist.md) — 交付检查清单

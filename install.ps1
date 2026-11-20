@@ -4,8 +4,8 @@
   安装 xiaoye-MapleStory-dev skill 到指定 Agent 平台的 skills 目录。
 
 .DESCRIPTION
-  把 SKILL.md / checklist.md / feature-doc-template.md / toolchain.md / ui-photoshop.md
-  复制到 <目标 skills 根>/xiaoye-MapleStory-dev/。幂等，可重复执行。
+  把主 skill 文件复制到 <目标 skills 根>/xiaoye-MapleStory-dev/，
+  并同步安装布局校验子 skill <目标 skills 根>/maplestory-ui-layout-qa/。幂等，可重复执行。
 
   目标目录对照：
     平台        用户级 (user)                项目级 (project)
@@ -58,7 +58,16 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $SkillName  = 'xiaoye-MapleStory-dev'
-$SkillFiles = @('SKILL.md', 'checklist.md', 'feature-doc-template.md', 'toolchain.md', 'ui-photoshop.md')
+$SkillFiles = @(
+  'SKILL.md',
+  'checklist.md',
+  'feature-doc-template.md',
+  'toolchain.md',
+  'ui-photoshop.md',
+  'ui-layout-qa.md'
+)
+$LayoutSkillName  = 'maplestory-ui-layout-qa'
+$LayoutSkillFiles = @('SKILL.md')
 $SourceDir  = $PSScriptRoot
 if (-not $SourceDir) { $SourceDir = Split-Path -Parent $MyInvocation.MyCommand.Path }
 
@@ -101,7 +110,67 @@ function Resolve-TargetDir {
     }
     $base = Join-Path (Join-Path $root $sub) 'skills'
   }
-  return (Join-Path $base $SkillName)
+  return @{
+    Base       = $base
+    Main       = (Join-Path $base $SkillName)
+    LayoutQa   = (Join-Path $base $LayoutSkillName)
+  }
+}
+
+function Install-SkillFolder {
+  param(
+    [string]$Dest,
+    [string]$Label,
+    [string[]]$Files,
+    [string]$SrcRoot
+  )
+
+  Write-Info "安装 $Label -> $Dest"
+  $existing = @()
+  if (Test-Path -LiteralPath $Dest) {
+    foreach ($f in $Files) {
+      if (Test-Path -LiteralPath (Join-Path $Dest $f)) { $existing += $f }
+    }
+  }
+
+  if ($WhatIf) {
+    Write-Host "  将创建目录 : $Dest"
+    foreach ($f in $Files) { Write-Host "  将复制     : $f" }
+    if ($existing.Count -gt 0) {
+      Write-Host ("  将覆盖     : " + ($existing -join ', ')) -ForegroundColor Yellow
+    }
+    return $true
+  }
+
+  if ($existing.Count -gt 0 -and -not $Force) {
+    $answer = Read-Host ("目标 $Label 已存在 {0} 个同名文件，是否覆盖? [y/N]" -f $existing.Count)
+    if ($answer -notmatch '^(y|yes)$') {
+      Write-WarnMsg "已跳过 $Label（未覆盖）"
+      return $false
+    }
+  }
+
+  New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+  $allOk = $true
+  foreach ($f in $Files) {
+    $srcPath = Join-Path $SrcRoot $f
+    $dstPath = Join-Path $Dest $f
+    if (-not (Test-Path -LiteralPath $srcPath)) {
+      Write-ErrMsg "源文件缺失: $srcPath"
+      $allOk = $false
+      continue
+    }
+    Copy-Item -LiteralPath $srcPath -Destination $dstPath -Force
+    $srcSize = (Get-Item -LiteralPath $srcPath).Length
+    $dstSize = (Get-Item -LiteralPath $dstPath).Length
+    if ($srcSize -ne $dstSize) {
+      Write-ErrMsg "大小不一致: $f ($srcSize -> $dstSize)"
+      $allOk = $false
+      continue
+    }
+    Write-Ok "$Label/$f ($dstSize bytes)"
+  }
+  return $allOk
 }
 
 # 工具链自检：只检测与提示，不自动安装
@@ -164,15 +233,20 @@ if ($Check) {
 }
 
 try {
-  $dest = Resolve-TargetDir -T $Target -S $Scope -Proj $ProjectPath
+  $paths = Resolve-TargetDir -T $Target -S $Scope -Proj $ProjectPath
 }
 catch {
   Write-ErrMsg $_.Exception.Message
   exit 2
 }
 
+$dest = $paths.Main
+$layoutDest = $paths.LayoutQa
+$layoutSrc = Join-Path $SourceDir $LayoutSkillName
+
 Write-Info "源目录 : $SourceDir"
-Write-Info "目标   : $dest"
+Write-Info "主 skill 目标 : $dest"
+Write-Info "布局 skill 目标 : $layoutDest"
 Write-Info "平台   : $Target  作用域: $Scope"
 
 # 校验源文件齐全
@@ -180,74 +254,40 @@ $missing = @()
 foreach ($f in $SkillFiles) {
   if (-not (Test-Path -LiteralPath (Join-Path $SourceDir $f))) { $missing += $f }
 }
+foreach ($f in $LayoutSkillFiles) {
+  if (-not (Test-Path -LiteralPath (Join-Path $layoutSrc $f))) { $missing += "$LayoutSkillName/$f" }
+}
 if ($missing.Count -gt 0) {
   Write-ErrMsg ("源目录缺少文件: " + ($missing -join ', '))
   Write-ErrMsg "请在仓库根目录运行本脚本（或确认脚本与 SKILL.md 位于同一目录）"
   exit 3
 }
 
-# 目标已存在文件清单
-$existing = @()
-if (Test-Path -LiteralPath $dest) {
-  foreach ($f in $SkillFiles) {
-    if (Test-Path -LiteralPath (Join-Path $dest $f)) { $existing += $f }
-  }
-}
-
-# 演练模式
 if ($WhatIf) {
   Write-WarnMsg '演练模式（-WhatIf）：以下动作不会真正执行'
-  Write-Host "  将创建目录 : $dest"
-  foreach ($f in $SkillFiles) { Write-Host "  将复制     : $f" }
-  if ($existing.Count -gt 0) {
-    Write-Host ("  将覆盖     : " + ($existing -join ', ')) -ForegroundColor Yellow
-  }
-  exit 0
 }
 
-# 覆盖确认（-Force 跳过）
-if ($existing.Count -gt 0 -and -not $Force) {
-  $answer = Read-Host ("目标已存在 {0} 个同名文件，是否覆盖? [y/N]" -f $existing.Count)
-  if ($answer -notmatch '^(y|yes)$') {
-    Write-WarnMsg '已取消（未做任何修改）'
-    exit 0
-  }
+$okMain = Install-SkillFolder -Dest $dest -Label $SkillName -Files $SkillFiles -SrcRoot $SourceDir
+$okLayout = Install-SkillFolder -Dest $layoutDest -Label $LayoutSkillName -Files $LayoutSkillFiles -SrcRoot $layoutSrc
+
+# 布局 skill 旁挂一份 ui-layout-qa.md，避免断链
+if (-not $WhatIf -and $okLayout) {
+  Copy-Item -LiteralPath (Join-Path $SourceDir 'ui-layout-qa.md') -Destination (Join-Path $layoutDest 'ui-layout-qa.md') -Force
+  Write-Ok "$LayoutSkillName/ui-layout-qa.md (sidecar)"
 }
 
-# 复制
-New-Item -ItemType Directory -Force -Path $dest | Out-Null
-foreach ($f in $SkillFiles) {
-  Copy-Item -LiteralPath (Join-Path $SourceDir $f) -Destination (Join-Path $dest $f) -Force
-}
+if ($WhatIf) { exit 0 }
 
-# 逐文件校验
-$allOk = $true
-foreach ($f in $SkillFiles) {
-  $srcPath = Join-Path $SourceDir $f
-  $dstPath = Join-Path $dest $f
-  if (-not (Test-Path -LiteralPath $dstPath)) {
-    Write-ErrMsg "复制失败: $f"
-    $allOk = $false
-    continue
-  }
-  $srcSize = (Get-Item -LiteralPath $srcPath).Length
-  $dstSize = (Get-Item -LiteralPath $dstPath).Length
-  if ($srcSize -ne $dstSize) {
-    Write-ErrMsg "大小不一致: $f ($srcSize -> $dstSize)"
-    $allOk = $false
-    continue
-  }
-  Write-Ok "$f ($dstSize bytes)"
-}
-
-if (-not $allOk) { exit 4 }
+if (-not $okMain -or -not $okLayout) { exit 4 }
 
 Write-Host ''
-Write-Ok "安装完成 -> $dest"
+Write-Ok "安装完成"
+Write-Host "  · $SkillName -> $dest"
+Write-Host "  · $LayoutSkillName -> $layoutDest"
 Write-Host '下一步：' -ForegroundColor Cyan
 switch ($Target) {
   'codebuddy' { Write-Host '  · 在 CodeBuddy 输入 /skills 确认已加载；或手动 /xiaoye-MapleStory-dev' }
-  'cursor'    { Write-Host '  · 在 Cursor 中确认 skill 已生效' }
+  'cursor'    { Write-Host '  · 在 Cursor 中确认 skill 已生效（含 maplestory-ui-layout-qa）' }
   'claude'    { Write-Host '  · 在 Claude Code 中输入 /xiaoye-MapleStory-dev' }
   'agents'    { Write-Host '  · 通用目录，多个 Agent 共用此 skill' }
 }

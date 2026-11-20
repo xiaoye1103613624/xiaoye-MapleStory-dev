@@ -11,14 +11,15 @@ description: >-
   同会话未完成任务须防遗忘续作（用户叫停则停），插问时先提示是否继续再答新问题；
   插件改完自动同步客户端，占用冲突首遇询问其后按首次选择执行；
   须完整注释与分级节点日志，调试期自动开调试日志、功能完成后删除临时调试日志；
-  客户端 UI 图绘制/重绘须走 Photoshop MCP 与原生 UI 规范（默认原生、样板库、prompt 模板、按场景自动推断激活/未激活与悬停等多状态、normal 派生、组件化拼装与 PSD 分层保留、版本递增、验收入库）；
+  客户端 UI 图绘制/重绘须走 Photoshop MCP 与原生 UI 规范（默认原生、样板库、prompt 模板、按场景自动推断激活/未激活与悬停等多状态、normal 派生、组件化拼装与 PSD 分层保留、布局契约与色区/安全区/对齐校验、版本递增、验收入库）；
   需直接操作数据库或全流程校验含库内数据时，须先询问集成 dbx 或用户自备数据库 MCP；无用户同意禁止 DDL/DML（仅允许查询）；
   其它语言/框架开发亦可遵循其中通用工程规范。
   Use when developing any MapleStory feature, single-player, client plugin, wz/img/xml,
   item resources, resource sync, planning MapleStory work, Photoshop UI drawing, native UI,
-  REA, reverse engineering, IDA, database ops, dbx MCP, or when the user mentions 冒险岛、
-  MapleStory、xiaoye-MapleStory-dev、插件修改、WZ、IMG、道具、小册子、单机版开发、开发计划、
-  Photoshop、UI绘制、原生UI、ui-photoshop、REA、逆向、反汇编、对照项目、还原原生、数据库、dbx、MySQL。
+  UI layout alignment safe-area, REA, reverse engineering, IDA, database ops, dbx MCP, or when
+  the user mentions 冒险岛、MapleStory、xiaoye-MapleStory-dev、插件修改、WZ、IMG、道具、小册子、
+  单机版开发、开发计划、Photoshop、UI绘制、原生UI、ui-photoshop、布局、对齐、安全区、色区内、
+  REA、逆向、反汇编、对照项目、还原原生、数据库、dbx、MySQL。
 ---
 
 # xiaoye-MapleStory-dev（萧曳冒险岛 · 全局）
@@ -52,7 +53,7 @@ description: >-
 13. **同会话任务续作**：同一会话中若有未完成的功能开发任务，须主动防遗忘续作；用户明确「先不做 / 暂停 / 以后再说」则**不得**擅自继续闭环；用户中途改问其它问题时，**先提示是否继续原功能**，再回答新问题。
 14. **插件改完同步客户端**：修改插件完成后须自动同步/覆盖到目标客户端目录；若客户端占用导致覆盖失败，按「插件同步与进程占用」处理（首遇询问，其后遵循用户首次选择）。
 15. **注释与分级日志**：开发须有完整必要注释与关键节点日志；日志可区分 debug / 上线；调试期自动启用调试日志，**功能闭环完成后删除临时调试日志**，仅保留上线级可观测日志（见「注释与日志」）。
-16. **客户端 UI 图走 Photoshop**：绘制 / 重绘 / 生成客户端 UI 位图必须使用 **Photoshop MCP**，并遵守 [ui-photoshop.md](ui-photoshop.md)——未指定样式则**默认原生**；用户给参考图时先问跟图还是原生（未答默认原生）；默认 **1x**（2x 须用户明确）；输出落在 `docs/features/<功能名>/ui/<组件>/vN/`；**可点/可选控件须按场景自动推断并出齐多状态**（至少激活与未激活；交互件常含鼠标悬浮等；对齐 `MapleButton` 四态 / `TwoSpriteButton` 二态等原生契约，详见 [ui-photoshop.md §9](ui-photoshop.md#9-控件多状态与状态派生流水线)），先出 `normal` 再派生其它态，勿等用户逐态点名（歧义再问）；**完整 UI 须由可复用的通用小组件拼装；交付 PSD 须保留可编辑图层结构（小组件 / 文字 / 素材分开放置），不得只留一张合并终稿**；用户给过的客户端路径须落盘 `notes/client-path.md`；交付前过验收清单；入库仍走 orange-wz，禁止裸拷。
+16. **客户端 UI 图走 Photoshop**：绘制 / 重绘 / 生成客户端 UI 位图必须使用 **Photoshop MCP**，并遵守 [ui-photoshop.md](ui-photoshop.md)——未指定样式则**默认原生**；用户给参考图时先问跟图还是原生（未答默认原生）；默认 **1x**（2x 须用户明确）；输出落在 `docs/features/<功能名>/ui/<组件>/vN/`；**可点/可选控件须按场景自动推断并出齐多状态**（至少激活与未激活；交互件常含鼠标悬浮等；对齐 `MapleButton` 四态 / `TwoSpriteButton` 二态等原生契约，详见 [ui-photoshop.md §9](ui-photoshop.md#9-控件多状态与状态派生流水线)），先出 `normal` 再派生其它态，勿等用户逐态点名（歧义再问）；**完整 UI 须由可复用的通用小组件拼装；交付 PSD 须保留可编辑图层结构（小组件 / 文字 / 素材分开放置），不得只留一张合并终稿**；**完整窗/面板须写 Layout Contract 并过布局校验**（色区归属、安全区裁切、边距网格、兄弟对齐，见 [ui-layout-qa.md](ui-layout-qa.md) / skill `maplestory-ui-layout-qa`）；用户给过的客户端路径须落盘 `notes/client-path.md`；交付前过验收清单；入库仍走 orange-wz，禁止裸拷。
 17. **数据库操作先问再接、无同意禁写**：当 AI 需要**直接操作数据库**，或全流程验证 / 查询 / 更新涉及**库内数据**时，须先询问用户选用 [dbx](https://github.com/t8y2/dbx) 集成，或由用户自行提供 / 启用已有数据库 MCP（见「数据库操作与 dbx MCP」）。**未经用户明确同意，禁止任何 DDL / DML**（`INSERT` / `UPDATE` / `DELETE` / `CREATE` / `ALTER` / `DROP` / `TRUNCATE` / `REPLACE` / `MERGE` 等），仅允许**查询（SELECT / 只读）**。
 18. **原生还原主路径：逻辑 + IMG；截图仅备选**：凡「对照某项目 / 某版本客户端」「还原原生逻辑 / UI / 动画 / 交互」类需求，**默认且必须先**走 **REA → IDA → orange-wz（IMG/WZ）** 只读解析：用客户端逻辑（布局/动画状态机/交互）与资源节点定位信息（origin、帧序、UOL、控件矩形等）还原 UI 与动画；解析充分则直接给方案并 Plan。**原客户端截图对照是备选**：仅当主路径仍对不上、原因不明、或缺关键节点/版本差导致无法还原时，才用正确原端截图（可附 layout JSON）做视觉校准；禁止一上来就靠截图猜布局而跳过 REA/IDA/IMG。证据够则直接推荐；仍无法决定才交用户抉择。
 
@@ -308,6 +309,7 @@ Task Progress:
 | WZ/IMG/XML / 密钥 | `user-orange-wz` 等（先读 schema） |
 | 截图元素定位（仅兜底） | **OmniParser-MCP**（首选）；漏检再用 **ui-annotator**；见「截图兜底」 |
 | 客户端 UI 位图绘制 / 重绘 / 生成 | `user-photoshop`（先读 schema；规范见 [ui-photoshop.md](ui-photoshop.md)） |
+| UI 叠层布局 / 色区安全区 / 对齐校验 | 读 [ui-layout-qa.md](ui-layout-qa.md)；可触发 skill `maplestory-ui-layout-qa`；preview 用 Photoshop / 可选 OmniParser |
 | 数据库查询 / 可视化（经用户同意接入） | `dbx`（[t8y2/dbx](https://github.com/t8y2/dbx)；先读 schema；或用户自备数据库 MCP） |
 | 项目自带 patch 器 | 以该仓库文档为准 |
 
@@ -403,6 +405,27 @@ Task Progress:
 
 接入与安装见 [toolchain.md](toolchain.md)「截图兜底 / OmniParser」节。
 
+### 客户端 UI 子窗排查：先判「空态」还是「渲染 bug」，再动手
+
+> 用户报「子窗缺内容/样式不对」时，禁止把「代码存在」当成「功能闭环」。须分清**数据使然的空态**与**真正的渲染/布局缺陷**。
+
+**三层链路必须先读穿，禁止跳层猜**：
+
+| 层 | 读什么 | 判定产出 |
+| --- | --- | --- |
+| ① 服务端下发 | 对应发包/写出：字段写没写 | 字段「下发 / 不下发」清单 |
+| ② 客户端解析 | handler：逐字段读、守卫、是否 `set_xxx` | 字段「解析并落地 / 丢弃」清单 |
+| ③ 渲染 / 布局 | `draw_*`：占位串、坐标、背景与内容是否同一原点；叠层是否入色区 | 「渲染 bug / 正确空态 / 布局 FAIL」定性 |
+
+**四步判定法**：
+
+1. **查数据**：发包有字段 + handler 落地 + UI 成员有值？缺一先补链路。  
+2. **查测试对象**：看自己时服务端常不下发某些明细 → 空数据是正确行为，但须**可见空态**（占位/"无XX"），禁止整片空白。  
+3. **查渲染与布局**：hardcode 占位压中文标签；背景与内容不同原点；坐标未对齐烘焙标签空栏——用 orange-wz 导出背景板**放大量像素**，禁止肉眼估；叠层几何走 [ui-layout-qa.md](ui-layout-qa.md)。  
+4. **改完给空态**：`if (data) draw else 什么都不画` 禁止。
+
+**验收**：客户端 build 过 ≠ 功能对；服务端字段改动须提示重启服务端；如实声明真机是否已验。
+
 ### 数据库操作与 dbx MCP
 
 仓库：[t8y2/dbx](https://github.com/t8y2/dbx)（轻量跨平台数据库客户端，内置 MCP）。接入细节见 [toolchain.md §8](toolchain.md#8-dbx数据库可视化--mcp)。
@@ -459,7 +482,8 @@ Task Progress:
 - **截图兜底（OmniParser-MCP）**：仅主路径不足时启用；安装 OmniParser 服务 + [OmniParser-MCP](https://github.com/cute-aaa/OmniParser-MCP) 代理；解析结果必须写入 `notes/layout-*.json`。漏检用 [ui-annotator](https://github.com/ytori/ui-annotator) 精修。详见 [toolchain.md](toolchain.md)「截图兜底」。
 - **IDA MCP（ida-pro-mcp）**：需 IDA Pro 8.3+（推荐 9；Free 不支持）+ Python 3.11+ + uv + 激活 idalib；通用 MCP 客户端用 `ida-pro-mcp --config` 生成配置接入；headless 模式**每次调用须显式带 `database`**；进制转换一律用 `int_convert`，不自行换算。
 - **orange-wz MCP**：用 `ensure-mcp` 启动，端口 **10012–10029 自动顺延**；实际端点按 `mcp-runtime/endpoint.json` → `active-port.txt` → 回退 `http://127.0.0.1:10012/mcp` 解析；改 live `.img` 前先关客户端，**禁止 `save_as` 回写 loaded 根**，落盘用「另存 → 原子替换」。
-- **Photoshop MCP**：接入与路径见 [toolchain.md §7](toolchain.md#7-photoshop-mcp)（`~/.cursor/mcp.json` 的 `photoshop` / 工具侧 `user-photoshop`）；会话首次 `photoshop_ping`；出图前读 [ui-photoshop.md](ui-photoshop.md) 交互剧本、prompt 模板、多状态推断（§9）与组件化/PSD；样式裁决 → 样板/路径 → 小组件生成 → 拼装 → **按场景推断状态清单** → 先 `normal` 再派生多状态 → preview 验收 → `vN` 导出（PNG + psd）；入库仍走 orange-wz。
+- **Photoshop MCP**：接入与路径见 [toolchain.md §7](toolchain.md#7-photoshop-mcp)（`~/.cursor/mcp.json` 的 `photoshop` / 工具侧 `user-photoshop`）；会话首次 `photoshop_ping`；出图前读 [ui-photoshop.md](ui-photoshop.md) 交互剧本、prompt 模板、多状态推断（§9）、组件化/PSD 与 **§15 布局**；样式裁决 → 样板/路径 → 小组件生成 → 拼装（含 Layout Contract）→ **按场景推断状态清单** → 先 `normal` 再派生多状态 → preview + [ui-layout-qa.md](ui-layout-qa.md) PASS/FAIL → `vN` 导出（PNG + psd）；入库仍走 orange-wz。
+- **布局校验 skill**：`maplestory-ui-layout-qa`（与本包一并安装）；仅布局/对齐/安全区问题时可单独触发。
 - **dbx MCP**：接入与路径见 [toolchain.md §8](toolchain.md#8-dbx数据库可视化--mcp)；触发前先问「集成 dbx / 自备 DB MCP」；同意集成后再问「AI 协助下载 / 用户自下」；装完后自动写入全局 `~/.cursor/mcp.json` 的 `dbx` 项；默认只读，DDL/DML 须另获明确同意。
 - 各工具的获取、构建、启动与客户端配置细节见 [toolchain.md](toolchain.md)。
 
@@ -474,7 +498,7 @@ Task Progress:
 | 插件 | REA/IDA 校对 + 客户端验证步骤说明 |
 | 对照/原生还原 | 解析摘要已归档；方案与证据一致；IMG 抽样与二进制结论交叉核对 |
 | 截图兜底（若启用） | 已注明启用原因；`layout-*.json` 已落盘；后续未对同一窗体重复盲截；能对 IMG 的已校正 |
-| 客户端 UI 图 | 按 ui-photoshop §13 验收清单：样式、尺寸/scale、多状态、组件化拼装、PSD 分层、禁区观感、样板并排、版本目录（含 psd）；入库则抽样节点 |
+| 客户端 UI 图 | 按 ui-photoshop §13 + §15 / [ui-layout-qa.md](ui-layout-qa.md)：样式、尺寸/scale、多状态、组件化拼装、PSD 分层、**布局契约与 PASS/FAIL**、禁区观感、样板并排、版本目录（含 psd）；入库则抽样节点 |
 | 库内数据验证 | 已获用户通道抉择（dbx / 自备 MCP / 暂不碰库）；写库须另有明确同意；查询结果可记入 evidence（脱敏） |
 
 环境缺失（如无 DB / 用户选暂不碰库）导致测试无法跑时：如实记录，至少保证编译/打包，并列出未跑项。
@@ -503,7 +527,7 @@ Task Progress:
 - [ ] 插件已同步至客户端（占用冲突已按用户策略处理）
 - [ ] 跨端/跨版本同步已评估
 - [ ] 道具资源完整（或外观仅图标等情形已获用户确认并预留）
-- [ ] 若涉及客户端 UI 图：已按 [ui-photoshop.md](ui-photoshop.md) 走完交互剧本（样板/路径记忆、1x 默认、组件化拼装、§9.0 场景推断多状态、normal→派生、§13 验收）；版本目录含 PNG + `.psd` + manifest（含目标节点路径、psd 路径、组件列表）齐全；需入库则已走 orange-wz
+- [ ] 若涉及客户端 UI 图：已按 [ui-photoshop.md](ui-photoshop.md) 走完交互剧本（样板/路径记忆、1x 默认、组件化拼装、§9.0 场景推断多状态、normal→派生、§13+§15 验收）；完整窗已写 Layout Contract 且布局 PASS/FAIL 无残留 FAIL；版本目录含 PNG + `.psd` + manifest（含目标节点路径、psd 路径、组件列表、layout）齐全；需入库则已走 orange-wz
 - [ ] 若涉及库内数据：已询问并确认通道（dbx / 自备 DB MCP / 暂不碰库）；写库操作已获明确同意；未授权则仅只读查询
 - [ ] **产物已归档**（文档 + evidence/patches/清单；含逆向解析摘要若适用）
 - [ ] 最终实现逻辑文档已补
@@ -527,4 +551,6 @@ Task Progress:
 - [feature-doc-template.md](feature-doc-template.md)
 - [checklist.md](checklist.md)
 - [toolchain.md](toolchain.md) — 配套工具链集成（服务端 / 客户端 / 插件 / REA / IDA MCP / 截图兜底 OmniParser / orange-wz MCP / Photoshop MCP / dbx MCP / MySQL 启停工具）
-- [ui-photoshop.md](ui-photoshop.md) — 客户端 UI 绘制规范（交互剧本、样板库、prompt 模板、状态派生、组件化/PSD、验收与入库）；接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp)
+- [ui-photoshop.md](ui-photoshop.md) — 客户端 UI 绘制规范（交互剧本、样板库、prompt 模板、状态派生、组件化/PSD、布局§15、验收与入库）；接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp)
+- [ui-layout-qa.md](ui-layout-qa.md) — 布局契约、色区/安全区、对齐校验与提示词
+- [maplestory-ui-layout-qa/SKILL.md](maplestory-ui-layout-qa/SKILL.md) — 布局校验独立 skill 入口

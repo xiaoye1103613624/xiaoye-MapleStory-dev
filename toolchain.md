@@ -510,7 +510,7 @@ Photoshop MCP 在本机为 **stdio**（`command` + `args`），**不是** HTTP �
 
 ### 7.4 会话用法（与 UI 规范配合）
 
-绘制规范全文：[ui-photoshop.md](ui-photoshop.md)。**推荐：先读 ui-photoshop 的交互剧本（§1）、prompt 模板（§7）、状态派生（§9）与组件化/PSD（§10）**，再调 MCP。
+绘制规范全文：[ui-photoshop.md](ui-photoshop.md)；布局校验：[ui-layout-qa.md](ui-layout-qa.md)。**推荐：先读 ui-photoshop 的交互剧本（§1）、prompt 模板（§7）、状态派生（§9）、组件化/PSD（§10）与布局（§15）**，再调 MCP。
 
 工具链侧最短流程：
 
@@ -529,7 +529,7 @@ Photoshop MCP 在本机为 **stdio**（`command` + `args`），**不是** HTTP �
 ### 7.5 与 skill 的集成方式
 
 - 主规范门禁：见 [SKILL.md](SKILL.md)「客户端 UI 图走 Photoshop」
-- 样式默认原生、参考图先问、样板库、版本目录 `v1→v2→v3…`、normal→派生多状态、验收清单：见 [ui-photoshop.md](ui-photoshop.md)
+- 样式默认原生、参考图先问、样板库、版本目录 `v1→v2→v3…`、normal→派生多状态、Layout Contract / 对齐验收、验收清单：见 [ui-photoshop.md](ui-photoshop.md)、[ui-layout-qa.md](ui-layout-qa.md)
 - 允许 AI 完整生成 **normal**，其它态优先规则派生；必须预览自检，避免「一眼 AI」观感
 
 ### 7.6 校验点
@@ -818,6 +818,7 @@ Photoshop / dbx 若用 stdio，按 Claude Code 文档用 `command`/`args` 方式
 | `npx` 拉包失败 | 无 Node / 网络受限 | 安装 Node LTS；必要时配置 npm 镜像后再试 |
 | CodeBuddy 与 Cursor 行为不一致 | 两边 MCP 实现不同 | 分别读各自 `mcp.json`，勿混用 command 路径 |
 | 生成图不像原生 | 未遵 UI 规范 | 按 [ui-photoshop.md](ui-photoshop.md) 用模板约束 prompt、组件化拼装、先 normal 再派生、对照样板与 §13 验收 |
+| 控件偏出底板/不对齐 | 无 Layout Contract 或未过布局 QA | 按 [ui-layout-qa.md](ui-layout-qa.md) 写 regions/overlays/sibling_rules，preview + PASS/FAIL 表修正 |
 | dbx 工具列表看不到 | 未注入 / 未重载 / 用户未同意 | 确认用户已选集成 dbx；检查 `~/.cursor/mcp.json` 的 `dbx`；重载 MCP |
 | dbx 无连接 / 查不到库 | 桌面端未配连接或 allowlist 未放行 | 在 DBX 添加连接；「设置 → MCP」放行该连接 |
 | Windows 便携版 MCP 读不到数据 | 未设 `DBX_DATA_DIR` | 指向 `DBX.exe` 同级 `data` 目录（含 `dbx.db`） |
@@ -830,6 +831,8 @@ Photoshop / dbx 若用 stdio，按 Claude Code 文档用 `command`/`args` 方式
 - [SKILL.md](SKILL.md) — 开发规范主体（门禁 / 计划 / 闭环 / 数据库操作与 dbx MCP）
 - [checklist.md](checklist.md) — 交付检查清单
 - [feature-doc-template.md](feature-doc-template.md) — 功能实现逻辑文档模板
-- [ui-photoshop.md](ui-photoshop.md) — 客户端 UI 绘制规范（交互剧本 / 样板 / 模板 / 状态派生 / 验收入库）
+- [ui-photoshop.md](ui-photoshop.md) — 客户端 UI 绘制规范（交互剧本 / 样板 / 模板 / 状态派生 / 布局§15 / 验收入库）
+- [ui-layout-qa.md](ui-layout-qa.md) — 布局契约与色区/安全区/对齐校验
+- [maplestory-ui-layout-qa/SKILL.md](maplestory-ui-layout-qa/SKILL.md) — 布局校验独立 skill
 - [t8y2/dbx](https://github.com/t8y2/dbx) — dbx 仓库与官方 MCP 说明
 - [DBX MCP 文档](https://dbxio.com/cn/docs/mcp) — 安装与客户端配置

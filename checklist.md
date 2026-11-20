@@ -40,7 +40,8 @@
   - [ ] **PSD 分层与素材区**：保留小组件图层/组、文字层、参考/贴图；建议终稿区与素材区分离
   - [ ] 版本目录 `ui/<组件>/vN` 含 PNG + **`.psd`** + `manifest.md`（含目标节点路径、psd 路径、组件列表）
   - [ ] 已按场景推断状态清单（激活/未激活；悬停等适用态；MapleButton 四态 / TwoSpriteButton 二态等，见 [ui-photoshop.md §9.0](ui-photoshop.md#90-场景自动推断必须)）；先 `normal` 再派生；可点态齐全；经 Photoshop MCP preview 自检
-  - [ ] §13 验收清单逐项已过；需入库则走 orange-wz（load → 写节点 → save_as → 原子替换）
+  - [ ] **布局**：完整窗已写 Layout Contract（`manifest` `layout:`）；色区归属 / 安全区 / 边距 / 兄弟对齐已出 PASS/FAIL 表（见 [ui-layout-qa.md](ui-layout-qa.md)、[ui-photoshop.md §15](ui-photoshop.md#15-布局契约与叠层审美摘要)）；无 FAIL 残留；极简图标可注明免 layout
+  - [ ] §13 + §15 验收清单逐项已过；需入库则走 orange-wz（load → 写节点 → save_as → 原子替换）
   - [ ] 接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp)
 - [ ] 数据库 / 库内数据验证（详见 [SKILL.md「数据库操作与 dbx MCP」](SKILL.md#数据库操作与-dbx-mcp)、[toolchain.md §8](toolchain.md#8-dbx数据库可视化--mcp)）：
   - [ ] 已询问通道：集成 dbx / 用户自备数据库 MCP / 暂不碰库
