@@ -8,3 +8,6 @@
 # ---- OS ----
 .DS_Store
 Thumbs.db
+
+# ---- 临时测试产出（真机后清理，不入库） ----
+_xy_test_temp/

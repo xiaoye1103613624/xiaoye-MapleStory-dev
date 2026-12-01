@@ -56,7 +56,10 @@
 - **先抉择、再计划、后实现**：收到需求先全面思考并列出决策点请用户抉择，再用 Plan 模式一次性给出完整计划，确认后才实现。
 - **规范优先 + 最小改动**：贴合当前项目既有约定，禁止借新功能改动无关代码。
 - **验证门禁**：完成后必须跑通相关单测，并完成该层打包 / 构建。
-- **禁止想象修改**：插件 / 二进制 / 协议改动必须用 IDA MCP 校准，禁止臆造偏移与签名。
+- **禁止想象开发**：凡对应版本的功能，须先用客户端 IDA 或源码深入解析核心逻辑，并查全本地与网上完整资料再开发/移植；插件 / 二进制 / 协议改动必须用 IDA MCP 校准，禁止臆造偏移、签名与业务逻辑。
+- **文档先行 + 台账**：需求文档完整闭环且深入；先出开发详细文档（含业务流程与修改点）并确认，再逐项实现，用执行台账防长流程失忆。
+- **问题七问 + 按功能归档**：是不是问题/类型/处理/关联逻辑/改动边界/闭环/相似历史，逐项分析并按功能归档到 `xy_docs/`，防多 agent 臆想开发。
+- **自定义扩展 vs 设计功能**：自定义扩展按原始文档开发；设计功能深度借鉴原生相似逻辑/布局/样式，UI 组件位置/间距/颜色/居中与相对背景色居中须与原端对齐。
 - **WZ / IMG / XML 走 MCP**：优先 orange-wz 等工具，禁止手改二进制猜字段。
 - **客户端 UI 图走 Photoshop MCP**：默认原生复刻；样板库 + prompt 模板；组件化拼装 + PSD 分层保留；先 `normal` 再派生多状态；**完整窗须 Layout Contract + 色区/安全区/对齐 PASS/FAIL**；版本目录递增（含 psd）；规范见 [ui-photoshop.md](ui-photoshop.md)、[ui-layout-qa.md](ui-layout-qa.md)；轻量布局 skill：`maplestory-ui-layout-qa`；接入见 [toolchain.md](toolchain.md#7-photoshop-mcp)。
 - **数据库操作先问再接**：需直接碰库或全流程校验含库内数据时，先问集成 [dbx](https://github.com/t8y2/dbx) 或用户自备数据库 MCP；同意集成后再问 AI 协助下载 / 用户自下，装完后自动注入全局 `~/.cursor/mcp.json`；**无明确同意禁止 DDL/DML**（仅 SELECT / 只读）。见 [SKILL.md](SKILL.md)「数据库操作与 dbx MCP」、[toolchain.md §8](toolchain.md#8-dbx数据库可视化--mcp)。
@@ -85,6 +88,7 @@ xiaoye-MapleStory-dev/
 ├── ui-layout-qa.md               # 布局契约 / 色区安全区 / 对齐校验全文
 ├── maplestory-ui-layout-qa/      # 布局校验独立 skill（安装时一并注册）
 │   └── SKILL.md
+# 注：实际项目产出文档在 xy_docs/<功能名>/（随 git 提交）；临时测试在 _xy_test_temp/（真机后清理，不入库）
 ├── install.ps1                   # 一键安装脚本（Windows / PowerShell）
 └── install.sh                    # 一键安装脚本（Linux / macOS / Git-Bash / WSL）
 ```
