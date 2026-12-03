@@ -83,6 +83,7 @@ xiaoye-MapleStory-dev/
 ├── SKILL.md                      # 主规范（含 frontmatter），AI 触发入口
 ├── checklist.md                  # 交付检查清单
 ├── feature-doc-template.md       # 功能最终实现逻辑文档模板
+├── ida-replication-experience.md  # 通用 IDA 复刻经验（误判反模式 + IDA/WZ-IMG 互补决策树）
 ├── toolchain.md                  # 配套工具链集成指南（服务端/客户端/插件/MCP/MySQL 工具）
 ├── ui-photoshop.md               # 客户端 UI 绘制规范（含 §15 布局摘要）
 ├── ui-layout-qa.md               # 布局契约 / 色区安全区 / 对齐校验全文
@@ -143,7 +144,7 @@ xiaoye-MapleStory-dev/
 
 ```bash
 mkdir -p ~/.codebuddy/skills/xiaoye-MapleStory-dev
-cp SKILL.md checklist.md feature-doc-template.md toolchain.md ui-photoshop.md \
+cp SKILL.md checklist.md feature-doc-template.md toolchain.md ui-photoshop.md ida-replication-experience.md \
    ~/.codebuddy/skills/xiaoye-MapleStory-dev/
 ```
 
@@ -247,6 +248,7 @@ A：确认目录名与 `SKILL.md` 的 `name` 一致；检查 `skillOverrides` �
 | [ui-photoshop.md](ui-photoshop.md) | 客户端 UI 绘制：交互剧本、原生样板库、prompt 模板、状态派生、组件化/PSD、验收清单、入库 recipe；接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp) |
 | [checklist.md](checklist.md) | 交付前逐项检查清单 |
 | [feature-doc-template.md](feature-doc-template.md) | 功能最终实现逻辑文档模板 |
+| [ida-replication-experience.md](ida-replication-experience.md) | 通用 IDA 复刻经验：8 类误判反模式 + IDA⇄WZ/IMG 互补（IDA 有的逻辑不人为补） |
 
 ---
 

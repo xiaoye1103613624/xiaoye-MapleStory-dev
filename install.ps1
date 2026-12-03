@@ -64,7 +64,8 @@ $SkillFiles = @(
   'feature-doc-template.md',
   'toolchain.md',
   'ui-photoshop.md',
-  'ui-layout-qa.md'
+  'ui-layout-qa.md',
+  'ida-replication-experience.md'
 )
 $LayoutSkillName  = 'maplestory-ui-layout-qa'
 $LayoutSkillFiles = @('SKILL.md')

@@ -12,7 +12,7 @@
 set -eu
 
 SKILL_NAME="xiaoye-MapleStory-dev"
-SKILL_FILES="SKILL.md checklist.md feature-doc-template.md toolchain.md ui-photoshop.md ui-layout-qa.md"
+SKILL_FILES="SKILL.md checklist.md feature-doc-template.md toolchain.md ui-photoshop.md ui-layout-qa.md ida-replication-experience.md"
 LAYOUT_SKILL_NAME="maplestory-ui-layout-qa"
 LAYOUT_SKILL_FILES="SKILL.md"
 

@@ -18,11 +18,12 @@ description: >-
   其它语言/框架开发亦可遵循其中通用工程规范。
   Use when developing any MapleStory feature, single-player, client plugin, wz/img/xml,
   item resources, resource sync, planning MapleStory work, Photoshop UI drawing, native UI,
-  UI layout alignment safe-area, REA, reverse engineering, IDA, database ops, dbx MCP, or when
+  UI layout alignment safe-area, REA, reverse engineering, IDA, IDA-incomplete, WZ/IMG complement, misjudgment anti-patterns, database ops, dbx MCP, or when
   the user mentions 冒险岛、MapleStory、xiaoye-MapleStory-dev、插件修改、WZ、IMG、道具、小册子、
   单机版开发、开发计划、Photoshop、UI绘制、原生UI、ui-photoshop、布局、对齐、安全区、色区内、
   REA、逆向、反汇编、对照项目、还原原生、数据库、dbx、MySQL、IDA、源码解析、版本功能、原始文档、
-  问题七问、按功能归档、多agent防失忆、开发详细文档、业务流程、修改点、xy_docs、_xy_test_temp、需求文档、测试文档。
+  问题七问、按功能归档、多agent防失忆、开发详细文档、业务流程、修改点、xy_docs、_xy_test_temp、需求文档、测试文档、
+  IDA复刻经验、IDA不完整、WZ/IMG互补、误判反模式、资源补逻辑。
 ---
 
 # xiaoye-MapleStory-dev（萧曳冒险岛 · 全局）
@@ -614,6 +615,7 @@ Task Progress:
 
 - `xy_docs/<功能名>/` — 需求 / 开发详细（业务流程+修改点）/ 测试文档的按功能归档目录（随 git 提交）
 - `_xy_test_temp/` — 临时测试产出目录（真机后清理，不入库）
+- [ida-replication-experience.md](ida-replication-experience.md) — 通用 IDA 复刻经验：8 类错误判断/错误思路反模式 + IDA⇄WZ/IMG 互补决策树（IDA 有的逻辑不人为补，不全时用资源补）；踩坑前先读
 - [feature-doc-template.md](feature-doc-template.md)
 - [checklist.md](checklist.md)
 - [toolchain.md](toolchain.md) — 配套工具链集成（服务端 / 客户端 / 插件 / REA / IDA MCP / 截图兜底 OmniParser / orange-wz MCP / Photoshop MCP / dbx MCP / MySQL 启停工具）
