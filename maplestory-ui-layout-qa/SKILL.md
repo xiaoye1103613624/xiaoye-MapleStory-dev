@@ -5,7 +5,9 @@ description: >-
   上层控件归属、边距网格、相邻对齐（底/左/居中）、Layout Contract 与 PASS/FAIL 验收表。
   Use when the user mentions 布局、对齐、居中、边距、安全区、色区内、排版校验、叠层位置、
   标题条、内容区、素材位置、layout QA、ui layout，或反馈 UI 偏了/压边/跑出底板/按钮不齐；
-  also when compositing MapleStory window frames, panels, buttons over background sprites.
+  also when compositing MapleStory window frames, panels, buttons over background sprites；
+  以及 页签、tab、分类、激活态、未激活、激活粉、未激活灰、enabled/disabled、背包分类、
+  文字图标名称定位、元素位置、控件状态色、TwoSpriteButton 状态问题。
 ---
 
 # maplestory-ui-layout-qa（冒险岛 UI 布局审美校验）
@@ -22,6 +24,23 @@ description: >-
 - 「保证在白色/灰色标题区内」「只能显示在这块底板里」  
 - 相邻 UI 底对齐 / 左对齐 / 水平或垂直居中  
 - 交付前布局自检；用户说偏了、压边、跑出区域、两个钮不齐  
+- 文字 / 图标 / 名称 / 按钮 / 内容的定位（偏了、压边、跑出底板）  
+- 页签 / 分类 tab 的背景与状态色（激活粉、未激活灰、enabled/disabled、背包分类切换）  
+
+---
+
+## 默认采纳方案（命中上述问题直接用，不必重新调研）
+
+### 元素定位
+自绘位图无 DOM，坐标由**背景 PNG 烘焙的色块**决定，非写死常数。导背景 PNG 量色块 → 按语义对齐：名称/标题=色块双中心（按 ink_top 修正）；数值/文本=左对齐+垂直中心；图标=图标框中心；按钮=按钮条中心；烘焙标签的值只画右侧空栏。浮层紧贴主窗边缘。每处写"色块+对齐"依据。走下方 Layout Contract + 六维 PASS/FAIL。
+
+### Tab / 分类状态色
+**状态色烘焙在 `Tab/enabled` / `Tab/disabled`（或 selected/normal）贴图帧里，由状态按钮（TwoSpriteButton 等）按态切帧，引擎不自绘底板。**"激活粉/未激活灰"是贴图两态本身——按态选对帧贴上即可，**禁止额外画背景板**。
+- 先分清粉/灰是**文字色**（透明底+纯色字）还是**贴图自带底色**：导两帧比 PNG 数据 + alpha，禁截图目测。
+- 先出 normal 再 PS 派生 selected（提亮/换色/与内容底无缝）；置灰按原生判据选 disabled 帧，端上只做视觉提示。
+- 反模式：跨控件类比"有底板"、硬塞通用九宫格蓝灰底板导致叠字、参考端截图当实现依据、只改一处等截图。
+
+> 去本地化的完整方案与验收细则见：`xy_docs/个人情报/通用经验-UI定位与Tab状态色-可实施方案.md`（跨项目通用，无具体路径/版本/SHA/端别）。
 
 ---
 
