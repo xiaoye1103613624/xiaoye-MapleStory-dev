@@ -1,12 +1,18 @@
 # 配套工具链与集成指南（BeiDou / MapleStory v083）
 
-> 本文件是 `xiaoye-MapleStory-dev` skill 的 **reference 文档**（按需加载，不必常驻上下文）。
+> 本文件是 `xiaoye-maplestory-dev` skill 的 **reference 文档**（按需加载，不必常驻上下文）。
 > 目标：把「冒险岛全栈开发」所需的源码、客户端、插件、MCP 工具与 MySQL 工具一次说明白，
 > 避免「装了 skill 却没有工具」或「不知道 MCP 怎么接」。
 >
 > 文内路径统一用 `~`（用户主目录）与 `<...>` 占位；Windows 命令以 `E:\project` 为示例根目录，请按自己机器替换。
 
 ---
+
+## 本机 XiaoYe 083 入口
+
+在新双仓工作时，先按 [主技能](SKILL.md) 的本机工作流及对应仓库规范核实项目、工具和实例。§2–4 与 §11–12 以旧 BeiDou 组件为例，其中的启动顺序、端口和 x86 插件配置仅供该环境参考。新客户端按项目脚本全量构建 x64。旧服进程或端口可用不能证明新服已运行。
+
+本机 083 的构建、启动测试、截图和资源中转用 PowerShell 7 的 `Invoke-Test.ps1` 包住整轮，显式临时路径在本轮 D 盘目录。工具升级或连接异常时，先用 `python "$HOME\.codex\maple083\doctor.py"` 核本机配置，再实际验证所需连接。只按任务与授权范围改动配置。
 
 ## 快速导航
 
@@ -174,7 +180,7 @@ git clone https://github.com/BeiDouMS/BeiDou-ijl15.git
 
 用 VS 打开解决方案（`ezorsia.sln`），选择 **Release / x86** 生成；产物在 `out/Release/ijl15.dll`。
 
-### 4.3 部署到客户端（三步）
+### 4.3 旧插件部署示例（仅在已授权且目标未占用时）
 
 1. 把客户端**原有的** `ijl15.dll` 重命名为 `2ijl15.dll`（保留原文件）。
 2. 把新编译出的 `ijl15.dll` 拷贝到客户端根目录。
@@ -184,7 +190,7 @@ git clone https://github.com/BeiDouMS/BeiDou-ijl15.git
 
 - 修改插件前必须用 **IDA MCP** 定位函数 / xref / 结构 / 字符串（见第 5 节），禁止凭记忆编造偏移与签名。
 - 中文老客户端 narrow 文本多为 **GBK**，禁止用 UTF-8 源字面量直出 UI。
-- **构建完成后自动同步到客户端目录**；若客户端正在运行导致占用，按 skill 的「插件同步与进程占用」策略处理。
+- 构建后在隔离环境核对产物。正式同步另核目标、授权、备份与回滚，不因占用结束用户进程。
 
 ### 4.5 校验点
 
@@ -319,7 +325,7 @@ set REA_ANALYSIS_PROVIDER=ida
 
 ### 5.8 截图兜底（OmniParser）
 
-**定位**：冒险岛客户端**无 DOM**，当 REA/IDA/IMG 主路径仍对不上时，用纯视觉从**原端正确截图**采集元素位置。规范正文见 skill「截图兜底（冒险岛客户端）」。
+**定位**：冒险岛客户端**无 DOM**，当 REA/IDA/IMG 主路径仍对不上时，用纯视觉从**原端正确截图**采集元素位置。参见主技能「客户端 UI 子窗排查」。
 
 | 档位 | 仓库 | 作用 |
 | --- | --- | --- |
@@ -350,6 +356,32 @@ set REA_ANALYSIS_PROVIDER=ida
 docs/features/<功能名>/
   evidence/screens/     # 原端 1x 正确截图（勿反复覆盖无版本）
   notes/layout-*.json   # 一次解析多次复用；含 bbox_norm / wz_hint / why_fallback
+```
+
+#### 截图定位记录
+
+调用 `parse_screen` 前量原图，按真实宽高传 `image_size`。原始 `px_xyxy` 为两角坐标，转成下例的 `bbox_px` 时按 `[x1, y1, x2-x1, y2-y1]` 记录，归一化坐标按原图宽高计算。OCR 或手工修正另注来源。分辨率、版本、皮肤或缩放变化时重新核对。
+
+```json
+{
+  "schema_version": 1,
+  "source": "screenshot-fallback",
+  "client": { "version": "v083", "scale": "1x", "window": "CUIStatusBar" },
+  "image": { "path": "evidence/screens/statusbar.png", "width_px": 1024, "height_px": 768 },
+  "parser": { "tool": "omniparser-mcp", "refined_by": null },
+  "why_fallback": "IMG origin 与实机关闭钮相对位置不一致，原因未明",
+  "elements": [
+    {
+      "id": "e1",
+      "name": "btClose",
+      "type": "button",
+      "bbox_norm": [0.91992, 0.04036, 0.04980, 0.04948],
+      "bbox_px": [942, 31, 51, 38],
+      "wz_hint": "UI/StatusBar.img/.../BtClose",
+      "content": ""
+    }
+  ]
+}
 ```
 
 #### 校验点
@@ -404,7 +436,7 @@ java -Xmx8g -XX:+UseG1GC -Dorange.gui.enabled=false -Dorange.mcp.http.enabled=tr
 ### 6.4 与 skill 的集成方式
 
 - WZ / IMG / XML / 密钥操作优先走本 MCP；改前查询 / dry-run，批量优于逐节点。
-- **live 改写安全流**：先关闭客户端 → 复制 live 到 staging → `load_files` → `mutate_nodes` → `save_as` 到**不同** output 路径 → `unload_all` → 原子替换回 live。
+- 先从独立副本加载并查询，修改后 `save_as` 到不同输出，跨版本按仓规显式转换。仅释放本轮独占会话，目标格式复读并经隔离客户端验证。确认部署授权、无占用且可回滚后才原子替换 live。
 - **禁止** `save_as` 回写与 loaded 根相同的路径（会破坏 live）。
 - 图标建议默认 **ARGB4444**；`config.ini` 不要带 UTF-8 BOM。
 - 只改 `Item` 不改 `String` / `Character` 会出现「无名称 / 无外观 / 穿不上」，须做双端同步。
@@ -449,7 +481,7 @@ D:\software\Photoshop 25.12.4\Adobe Photoshop 2024\Photoshop.exe
 | CodeBuddy MCP 配置 | `%USERPROFILE%\.codebuddy\mcp.json` |
 | Cursor 配置内 server 键名 | `photoshop` |
 | Cursor 运行时 / 工具侧标识 | `user-photoshop`（见项目 MCP 描述符 `SERVER_METADATA.json` 的 `serverIdentifier`） |
-| Cursor 工具描述符目录（本仓库工作区示例） | `%USERPROFILE%\.cursor\projects\e-project-xiaoye-MapleStory-dev\mcps\user-photoshop\` |
+| Cursor 工具描述符目录（本仓库工作区示例） | `%USERPROFILE%\.cursor\projects\e-project-xiaoye-maplestory-dev\mcps\user-photoshop\` |
 | 描述符内元数据 | 同目录 `SERVER_METADATA.json`（`serverName`: `photoshop`） |
 | 服务说明 | 同目录 `INSTRUCTIONS.md` |
 | 单工具 schema | 同目录 `tools\photoshop_*.json`（**调用前必读**） |
@@ -523,13 +555,13 @@ Photoshop MCP 在本机为 **stdio**（`command` + `args`），**不是** HTTP �
 6. 需要时：photoshop_get_capabilities / photoshop_open_image / photoshop_generate_image …
 7. 有意义改动后：photoshop_get_preview 自检（对照 ui-photoshop §13）
 8. 导出整理到 docs/features/<功能名>/ui/<组件>/vN/ + manifest.md
-9. 需入库 → orange-wz（第 6 节）：load → 写节点 → save_as → 原子替换，禁止裸拷 .img
+9. 需入库时按 §6.4 隔离改写和验收，禁止裸拷 .img
 ```
 
 ### 7.5 与 skill 的集成方式
 
-- 主规范门禁：见 [SKILL.md](SKILL.md)「客户端 UI 图走 Photoshop」
-- 样式默认原生、参考图先问、样板库、版本目录 `v1→v2→v3…`、normal→派生多状态、Layout Contract / 对齐验收、验收清单：见 [ui-photoshop.md](ui-photoshop.md)、[ui-layout-qa.md](ui-layout-qa.md)
+- 主规范门禁：见 [SKILL.md](SKILL.md)第 16 条
+- 按目标版本和参考图用途选样式、样板库、版本目录 `v1→v2→v3…`、normal→派生多状态、Layout Contract / 对齐验收、验收清单：见 [ui-photoshop.md](ui-photoshop.md)、[ui-layout-qa.md](ui-layout-qa.md)
 - 允许 AI 完整生成 **normal**，其它态优先规则派生；必须预览自检，避免「一眼 AI」观感
 
 ### 7.6 校验点
@@ -546,7 +578,7 @@ Photoshop MCP 在本机为 **stdio**（`command` + `args`），**不是** HTTP �
 
 **定位**：轻量跨平台数据库客户端（[t8y2/dbx](https://github.com/t8y2/dbx)），支持 MySQL 等 100+ 数据源；提供独立 **MCP Server**，让 AI 经已配置的连接查表 / 执行 SQL。官方说明：[MCP 集成文档](https://dbxio.com/cn/docs/mcp)。
 
-> **Skill 门禁（必读）**：未获用户同意前，禁止安装 / 注入 dbx、禁止连库写操作。完整交互剧本见 [SKILL.md「数据库操作与 dbx MCP」](SKILL.md#数据库操作与-dbx-mcp)。摘要：先问「集成 dbx / 自备 DB MCP / 暂不碰库」→ 同意集成后再问「AI 协助下载 / 用户自下」→ 装完后**自动**写入全局 `~/.cursor/mcp.json` → 默认只读，DDL/DML 须另获明确同意。
+> 按 [数据库操作与 dbx MCP](SKILL.md#数据库操作与-dbx-mcp) 核对已有授权和通道。仅在明确要求接入时安装或修改对应配置。默认只读，DDL/DML 另核明确授权。
 
 ### 8.1 前置条件
 
@@ -572,7 +604,7 @@ Photoshop MCP 在本机为 **stdio**（`command` + `args`），**不是** HTTP �
 
 ### 8.3 接入 MCP（写入全局 Cursor 配置）
 
-MCP Server **独立于**桌面端分发；装桌面端不会自动带上 MCP 可执行文件。用户同意集成且桌面端就绪后，AI 须把下列片段**合并注入**全局配置（勿覆盖其它已有 server）：
+MCP Server **独立于**桌面端分发；装桌面端不会自动带上 MCP 可执行文件。仅当用户选择全局 Cursor 集成且桌面端就绪时，将适用片段合入配置并保留其他 server。
 
 | 用途 | 路径 |
 | --- | --- |
@@ -635,7 +667,7 @@ curl -fsSL https://dbxio.com/install-mcp | sh
 
 ### 8.4 与 skill 的集成方式
 
-- 触发与询问剧本、下载协助 vs 自下、全局注入、硬安全禁写：见 [SKILL.md](SKILL.md)「数据库操作与 dbx MCP」与门禁 17。
+- 通道选择、配置和写库授权：见 [SKILL.md](SKILL.md)「数据库操作与 dbx MCP」与门禁 17。
 - **工具能力 ≠ 授权**：即使 DBX 侧已是 `safe_write` / `high_risk_write`，AI 仍须对本次 DDL/DML 取得用户明确同意。
 - 用户选「自备数据库 MCP」时：不安装 dbx；等用户启用后按其 schema 调用，同样遵守只读默认。
 - 查询摘要可写入产物 `evidence/`，须脱敏。
@@ -766,6 +798,8 @@ Photoshop / dbx 若用 stdio，按 Claude Code 文档用 `command`/`args` 方式
 
 ## 11. 推荐启动顺序
 
+以下仅为旧 BeiDou 环境示例。
+
 ```text
 1. 启动 MySQL（NapMysqlTool 或系统服务），确认 3306 可用、MySQL 8
 2. 启动服务端 BeiDou-Server，确认监听 8484 / 8686
@@ -780,6 +814,8 @@ Photoshop / dbx 若用 stdio，按 Claude Code 文档用 `command`/`args` 方式
 ---
 
 ## 12. 工具链就绪检查清单
+
+仅核对本次需要的组件。本机 XiaoYe 按当前项目配置及进程归属检查，勿用旧端口或旧服务代替。
 
 - [ ] JDK 21 可用（服务端 / orange-wz）
 - [ ] Maven 可用
@@ -833,6 +869,6 @@ Photoshop / dbx 若用 stdio，按 Claude Code 文档用 `command`/`args` 方式
 - [feature-doc-template.md](feature-doc-template.md) — 功能实现逻辑文档模板
 - [ui-photoshop.md](ui-photoshop.md) — 客户端 UI 绘制规范（交互剧本 / 样板 / 模板 / 状态派生 / 布局§15 / 验收入库）
 - [ui-layout-qa.md](ui-layout-qa.md) — 布局契约与色区/安全区/对齐校验
-- [maplestory-ui-layout-qa/SKILL.md](maplestory-ui-layout-qa/SKILL.md) — 布局校验独立 skill
+- `maplestory-ui-layout-qa` — 布局校验独立 skill
 - [t8y2/dbx](https://github.com/t8y2/dbx) — dbx 仓库与官方 MCP 说明
 - [DBX MCP 文档](https://dbxio.com/cn/docs/mcp) — 安装与客户端配置

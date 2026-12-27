@@ -1,4 +1,4 @@
-# xiaoye-MapleStory-dev
+# xiaoye-maplestory-dev
 
 > 萧曳冒险岛（MapleStory）**全栈开发规范 Skill** —— 不绑定单一仓库，适用于任意 MapleStory 单机版 / 工具链（OdinMS、HeavenMS、Cosmic、BeiDou、自定义端等）。**仅供个人学习与单机版使用，严禁任何商业用途。**
 
@@ -47,40 +47,28 @@
 | 数据库 | dbx MCP（须用户同意后接入）或用户自备数据库 MCP；默认只读，DDL/DML 须明确授权 |
 | 工程 | 编码分层、单测与构建、产物保留、功能文档、原子提交 |
 
-它不是工具，而是一份**行为准则**：AI 加载后会按「先抉择 → 再计划 → 后实现 → 验证 → 归档 → 提交」的流程工作。
+接手已有工作时，先读 [开发经验](development-experience.md) 中对应的案例，再核对当前项目的代码和验收记录。
 
 ---
 
 ## 核心规范速览
 
-- **先抉择、再计划、后实现**：收到需求先全面思考并列出决策点请用户抉择，再用 Plan 模式一次性给出完整计划，确认后才实现。
-- **规范优先 + 最小改动**：贴合当前项目既有约定，禁止借新功能改动无关代码。
-- **验证门禁**：完成后必须跑通相关单测，并完成该层打包 / 构建。
-- **禁止想象开发**：凡对应版本的功能，须先用客户端 IDA 或源码深入解析核心逻辑，并查全本地与网上完整资料再开发/移植；插件 / 二进制 / 协议改动必须用 IDA MCP 校准，禁止臆造偏移、签名与业务逻辑。
-- **文档先行 + 台账**：需求文档完整闭环且深入；先出开发详细文档（含业务流程与修改点）并确认，再逐项实现，用执行台账防长流程失忆。
-- **问题七问 + 按功能归档**：是不是问题/类型/处理/关联逻辑/改动边界/闭环/相似历史，逐项分析并按功能归档到 `xy_docs/`，防多 agent 臆想开发。
-- **自定义扩展 vs 设计功能**：自定义扩展按原始文档开发；设计功能深度借鉴原生相似逻辑/布局/样式，UI 组件位置/间距/颜色/居中与相对背景色居中须与原端对齐。
-- **WZ / IMG / XML 走 MCP**：优先 orange-wz 等工具，禁止手改二进制猜字段。
-- **客户端 UI 图走 Photoshop MCP**：默认原生复刻；样板库 + prompt 模板；组件化拼装 + PSD 分层保留；先 `normal` 再派生多状态；**完整窗须 Layout Contract + 色区/安全区/对齐 PASS/FAIL**；版本目录递增（含 psd）；规范见 [ui-photoshop.md](ui-photoshop.md)、[ui-layout-qa.md](ui-layout-qa.md)；轻量布局 skill：`maplestory-ui-layout-qa`；接入见 [toolchain.md](toolchain.md#7-photoshop-mcp)。
-- **数据库操作先问再接**：需直接碰库或全流程校验含库内数据时，先问集成 [dbx](https://github.com/t8y2/dbx) 或用户自备数据库 MCP；同意集成后再问 AI 协助下载 / 用户自下，装完后自动注入全局 `~/.cursor/mcp.json`；**无明确同意禁止 DDL/DML**（仅 SELECT / 只读）。见 [SKILL.md](SKILL.md)「数据库操作与 dbx MCP」、[toolchain.md §8](toolchain.md#8-dbx数据库可视化--mcp)。
-- **资源同步意识**：多语言、多端、跨版本目录同步；道具资源保证完整性。
-- **编码防乱码**：源码 / i18n 用 UTF-8，游戏封包与插件 narrow UI 多为 GBK。
-- **闭环或显式预留**：逻辑 + 资源 + 配置 + i18n + 文档能齐则齐，否则写清预留与阻塞。
-- **产物保留 + 最终实现文档**：可追溯、可回滚、可接续。
-- **注释与分级日志**：关键节点打日志，调试期开 DEBUG，闭环后删除临时调试日志。
-- **插件改完同步客户端**：占用冲突首遇询问，其后按用户选择执行。
-- **同会话任务续作**：未完成任务主动防遗忘；用户叫停则标暂停不续作。
-- **原子提交**：单一功能一次提交（仅在授权时）。
+- **接手工作**　先核用户决定、现行仓库、角色分工、实际实现和证据版本。旧待办按行为重新核对，保持暂停和待选事项的原状态。
+- **制定计划**　对照目标、业务流程、修改点、风险和验收条件。只询问仍需用户决定的事项。小修可在原记录简写。
+- **原生对照**　按版本核实逻辑和资源。WZ、IMG、资源 XML 读写先走 orange-wz。参考 [原生对照经验](ida-replication-experience.md)、[绘制规范](ui-photoshop.md) 和 [布局验收](ui-layout-qa.md)。
+- **本机 083**　新开发使用 XiaoYe-MS-Client 和 XiaoYe-MS-Server。跨端先看服务端 `xy_docs/项目总控/README.md`。通过 PowerShell 7 的 `Invoke-Test.ps1` 在 D 盘隔离整轮测试。按本机工作流执行对应端编译和启动验收。插件构建或界面预览不会自动覆盖正式文件。
+- **验证和交接**　先独立审查改动，再按原始目标逐项验收。同一轮绑定双端版本、产物和资源，分别说明模拟、实机和部署范围。按项目授权及分工做本地原子提交，单独核对推送和部署权限。
 
-完整条款见 [SKILL.md](SKILL.md)。
+[跨会话开发经验](development-experience.md) 按 00 接手、01 客户端与移动端、02 持久化与后台、03 双端联调、04 界面资源、05 独立验收分节，附各专题的本机证据路径。
 
 ---
 
 ## 文件结构
 
 ```text
-xiaoye-MapleStory-dev/
+xiaoye-maplestory-dev/
 ├── SKILL.md                      # 主规范（含 frontmatter），AI 触发入口
+├── development-experience.md      # 跨会话接手、双端开发案例与验收方法
 ├── checklist.md                  # 交付检查清单
 ├── feature-doc-template.md       # 功能最终实现逻辑文档模板
 ├── ida-replication-experience.md  # 通用 IDA 复刻经验（误判反模式 + IDA/WZ-IMG 互补决策树）
@@ -89,13 +77,12 @@ xiaoye-MapleStory-dev/
 ├── ui-layout-qa.md               # 布局契约 / 色区安全区 / 对齐校验全文
 ├── maplestory-ui-layout-qa/      # 布局校验独立 skill（安装时一并注册）
 │   └── SKILL.md
-# 注：实际项目产出文档在 xy_docs/<功能名>/（随 git 提交）；临时测试在 _xy_test_temp/（真机后清理，不入库）
 ├── install.ps1                   # 一键安装脚本（Windows / PowerShell）
 └── install.sh                    # 一键安装脚本（Linux / macOS / Git-Bash / WSL）
 ```
 
 > ⚠️ Markdown **相互引用**；安装脚本会同时注册主 skill 与 `maplestory-ui-layout-qa`。
-> 安装时请**整仓库复制**，只复制 `SKILL.md` 会导致链接断链。
+> 主技能注册名已从 `xiaoye-MapleStory-dev` 规范为 `xiaoye-maplestory-dev`。Windows 默认文件系统复用原目录。区分大小写的平台若仅有旧目录，脚本沿用旧位置以免安装两份。手动调用优先用小写名称。按目录索引的工具请核对其实际显示名。
 
 ---
 
@@ -106,6 +93,9 @@ xiaoye-MapleStory-dev/
 **Windows / PowerShell**
 
 ```powershell
+# 安装到通用用户技能目录（本机 083）
+.\install.ps1 -Target agents -Scope user
+
 # 安装到 CodeBuddy 用户级（默认）
 .\install.ps1 -Target codebuddy -Scope user
 
@@ -138,15 +128,7 @@ xiaoye-MapleStory-dev/
 
 ### 方式二：手动复制
 
-将仓库内 **5 个 Markdown** 复制到目标 skill 目录下的 `xiaoye-MapleStory-dev/`。
-
-以 CodeBuddy 用户级为例：
-
-```bash
-mkdir -p ~/.codebuddy/skills/xiaoye-MapleStory-dev
-cp SKILL.md checklist.md feature-doc-template.md toolchain.md ui-photoshop.md ida-replication-experience.md \
-   ~/.codebuddy/skills/xiaoye-MapleStory-dev/
-```
+参照 `install.ps1` 的 `$SkillFiles` 或 `install.sh` 的 `SKILL_FILES`，将列出的主技能文件放入 `xiaoye-maplestory-dev/`。另把 `maplestory-ui-layout-qa/SKILL.md` 与仓库根目录的 `ui-layout-qa.md` 一起放入同级的 `maplestory-ui-layout-qa/`。无需复制案例图片、历史工程或 Git 目录。
 
 ---
 
@@ -156,19 +138,19 @@ cp SKILL.md checklist.md feature-doc-template.md toolchain.md ui-photoshop.md id
 
 | 平台 | 用户级（全局，对本机所有项目生效） | 项目级（随仓库共享） |
 | --- | --- | --- |
-| **CodeBuddy** | `~/.codebuddy/skills/xiaoye-MapleStory-dev/` | `<工作区>/.codebuddy/skills/xiaoye-MapleStory-dev/` |
-| **Cursor** | `~/.cursor/skills/xiaoye-MapleStory-dev/` | `<项目>/.cursor/skills/xiaoye-MapleStory-dev/` |
-| **Claude Code** | `~/.claude/skills/xiaoye-MapleStory-dev/` | `<项目>/.claude/skills/xiaoye-MapleStory-dev/` |
-| **通用（跨工具约定）** | `~/.agents/skills/xiaoye-MapleStory-dev/` | — |
+| **CodeBuddy** | `~/.codebuddy/skills/xiaoye-maplestory-dev/` | `<工作区>/.codebuddy/skills/xiaoye-maplestory-dev/` |
+| **Cursor** | `~/.cursor/skills/xiaoye-maplestory-dev/` | `<项目>/.cursor/skills/xiaoye-maplestory-dev/` |
+| **Claude Code** | `~/.claude/skills/xiaoye-maplestory-dev/` | `<项目>/.claude/skills/xiaoye-maplestory-dev/` |
+| **通用（跨工具约定）** | `~/.agents/skills/xiaoye-maplestory-dev/` | — |
 
-> 每个 skill 是**一个独立目录**，目录内必须含 `SKILL.md`；目录名与 `SKILL.md` 的 `name` 保持一致（`xiaoye-MapleStory-dev`）。
+> 每个 skill 是**一个独立目录**，目录内必须含 `SKILL.md`；新安装时目录名与 `SKILL.md` 的 `name` 保持一致（`xiaoye-maplestory-dev`）。
 
 ### CodeBuddy
 
 - **用户级 / 项目级**：按上表放置即可，无需注册命令。
 - **IDE 图形化导入**：`设置（Settings）→ Skills 管理 → 「导入 Skill」`。
 - **查看已加载**：输入 `/skills`，面板会列出所有 skill 及预估 token 数。
-- **触发**：AI 按 `description` 自动判断调用；也可手动 `/xiaoye-MapleStory-dev`。
+- **触发**：AI 按 `description` 自动判断调用；也可手动 `/xiaoye-maplestory-dev`。
 - **可见性控制**：在 `settings.json` 用 `skillOverrides` 调整（`on` / `name-only` / `user-invocable-only` / `off`）。
 
 ### Cursor
@@ -212,21 +194,21 @@ cp SKILL.md checklist.md feature-doc-template.md toolchain.md ui-photoshop.md id
 ## 使用方式
 
 - **自动触发**：在对话中提到冒险岛相关话题（开发功能、插件修改、WZ / IMG、道具、单机版、开发计划等），即会被加载。
-- **手动触发**：`/xiaoye-MapleStory-dev`。
+- **手动触发**：`/xiaoye-maplestory-dev`。
 
 ---
 
 ## 更新与卸载
 
 - **更新**：重新拉取本仓库，重跑安装脚本（幂等覆盖即可）。
-- **卸载**：删除目标目录下的 `xiaoye-MapleStory-dev/` 文件夹。
+- **卸载**　核对安装目录和自有改动后，按需移除主技能与布局技能各自的目录。
 
 ---
 
 ## FAQ
 
 **Q：只复制 `SKILL.md` 可以吗？**
-A：不行。主文件引用了其余文档（含 `toolchain.md` / `ui-photoshop.md`），必须整目录复制，否则链接失效。
+A：不行。主文件引用了开发经验、布局、工具链等配套文档，按安装清单一起复制。
 
 **Q：CodeBuddy 与 Cursor 都装会冲突吗？**
 A：不会，各平台目录相互独立。若希望统一维护，可只装到 `~/.agents/skills/`。
@@ -243,7 +225,9 @@ A：确认目录名与 `SKILL.md` 的 `name` 一致；检查 `skillOverrides` �
 
 | 文档 | 内容 |
 | --- | --- |
-| [SKILL.md](SKILL.md) | 开发规范主体：门禁、计划流程、闭环定义 |
+| [SKILL.md](SKILL.md) | 主入口、计划、专项查证和两轮复核 |
+| [development-experience.md](development-experience.md) | 00–05 会话经验和查证位置 |
+| [ui-layout-qa.md](ui-layout-qa.md) | 布局契约、双主题、L1–L6 和实际命中 |
 | [toolchain.md](toolchain.md) | 配套工具链集成：服务端 / 客户端 / 插件 / IDA MCP / orange-wz MCP / Photoshop MCP / dbx MCP / MySQL 工具 |
 | [ui-photoshop.md](ui-photoshop.md) | 客户端 UI 绘制：交互剧本、原生样板库、prompt 模板、状态派生、组件化/PSD、验收清单、入库 recipe；接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp) |
 | [checklist.md](checklist.md) | 交付前逐项检查清单 |

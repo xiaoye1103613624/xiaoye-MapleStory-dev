@@ -1,10 +1,10 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  安装 xiaoye-MapleStory-dev skill 到指定 Agent 平台的 skills 目录。
+  安装 xiaoye-maplestory-dev skill 到指定 Agent 平台的 skills 目录。
 
 .DESCRIPTION
-  把主 skill 文件复制到 <目标 skills 根>/xiaoye-MapleStory-dev/，
+  把主 skill 文件复制到 <目标 skills 根>/xiaoye-maplestory-dev/，
   并同步安装布局校验子 skill <目标 skills 根>/maplestory-ui-layout-qa/。幂等，可重复执行。
 
   目标目录对照：
@@ -57,9 +57,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$SkillName  = 'xiaoye-MapleStory-dev'
+$SkillName  = 'xiaoye-maplestory-dev'
 $SkillFiles = @(
   'SKILL.md',
+  'development-experience.md',
   'checklist.md',
   'feature-doc-template.md',
   'toolchain.md',
@@ -68,7 +69,8 @@ $SkillFiles = @(
   'ida-replication-experience.md'
 )
 $LayoutSkillName  = 'maplestory-ui-layout-qa'
-$LayoutSkillFiles = @('SKILL.md')
+# 安装到布局目录时仅保留文件名，规则全文与主技能共用同一来源。
+$LayoutSkillFiles = @("$LayoutSkillName/SKILL.md", 'ui-layout-qa.md')
 $SourceDir  = $PSScriptRoot
 if (-not $SourceDir) { $SourceDir = Split-Path -Parent $MyInvocation.MyCommand.Path }
 
@@ -130,7 +132,8 @@ function Install-SkillFolder {
   $existing = @()
   if (Test-Path -LiteralPath $Dest) {
     foreach ($f in $Files) {
-      if (Test-Path -LiteralPath (Join-Path $Dest $f)) { $existing += $f }
+      $name = Split-Path -Leaf $f
+      if (Test-Path -LiteralPath (Join-Path $Dest $name)) { $existing += $name }
     }
   }
 
@@ -155,7 +158,8 @@ function Install-SkillFolder {
   $allOk = $true
   foreach ($f in $Files) {
     $srcPath = Join-Path $SrcRoot $f
-    $dstPath = Join-Path $Dest $f
+    $name = Split-Path -Leaf $f
+    $dstPath = Join-Path $Dest $name
     if (-not (Test-Path -LiteralPath $srcPath)) {
       Write-ErrMsg "源文件缺失: $srcPath"
       $allOk = $false
@@ -169,7 +173,7 @@ function Install-SkillFolder {
       $allOk = $false
       continue
     }
-    Write-Ok "$Label/$f ($dstSize bytes)"
+    Write-Ok "$Label/$name ($dstSize bytes)"
   }
   return $allOk
 }
@@ -242,8 +246,12 @@ catch {
 }
 
 $dest = $paths.Main
+$legacy = Join-Path $paths.Base 'xiaoye-MapleStory-dev'
+if ((Test-Path -LiteralPath $legacy) -and -not (Test-Path -LiteralPath $dest)) {
+  Write-WarnMsg "沿用已有的区分大小写的旧目录 $legacy，避免创建重复安装"
+  $dest = $legacy
+}
 $layoutDest = $paths.LayoutQa
-$layoutSrc = Join-Path $SourceDir $LayoutSkillName
 
 Write-Info "源目录 : $SourceDir"
 Write-Info "主 skill 目标 : $dest"
@@ -252,11 +260,8 @@ Write-Info "平台   : $Target  作用域: $Scope"
 
 # 校验源文件齐全
 $missing = @()
-foreach ($f in $SkillFiles) {
-  if (-not (Test-Path -LiteralPath (Join-Path $SourceDir $f))) { $missing += $f }
-}
-foreach ($f in $LayoutSkillFiles) {
-  if (-not (Test-Path -LiteralPath (Join-Path $layoutSrc $f))) { $missing += "$LayoutSkillName/$f" }
+foreach ($f in ($SkillFiles + $LayoutSkillFiles | Select-Object -Unique)) {
+  if (-not (Test-Path -LiteralPath (Join-Path $SourceDir $f) -PathType Leaf)) { $missing += $f }
 }
 if ($missing.Count -gt 0) {
   Write-ErrMsg ("源目录缺少文件: " + ($missing -join ', '))
@@ -269,13 +274,7 @@ if ($WhatIf) {
 }
 
 $okMain = Install-SkillFolder -Dest $dest -Label $SkillName -Files $SkillFiles -SrcRoot $SourceDir
-$okLayout = Install-SkillFolder -Dest $layoutDest -Label $LayoutSkillName -Files $LayoutSkillFiles -SrcRoot $layoutSrc
-
-# 布局 skill 旁挂一份 ui-layout-qa.md，避免断链
-if (-not $WhatIf -and $okLayout) {
-  Copy-Item -LiteralPath (Join-Path $SourceDir 'ui-layout-qa.md') -Destination (Join-Path $layoutDest 'ui-layout-qa.md') -Force
-  Write-Ok "$LayoutSkillName/ui-layout-qa.md (sidecar)"
-}
+$okLayout = Install-SkillFolder -Dest $layoutDest -Label $LayoutSkillName -Files $LayoutSkillFiles -SrcRoot $SourceDir
 
 if ($WhatIf) { exit 0 }
 
@@ -287,9 +286,9 @@ Write-Host "  · $SkillName -> $dest"
 Write-Host "  · $LayoutSkillName -> $layoutDest"
 Write-Host '下一步：' -ForegroundColor Cyan
 switch ($Target) {
-  'codebuddy' { Write-Host '  · 在 CodeBuddy 输入 /skills 确认已加载；或手动 /xiaoye-MapleStory-dev' }
+  'codebuddy' { Write-Host '  · 在 CodeBuddy 输入 /skills 确认已加载；或手动 /xiaoye-maplestory-dev' }
   'cursor'    { Write-Host '  · 在 Cursor 中确认 skill 已生效（含 maplestory-ui-layout-qa）' }
-  'claude'    { Write-Host '  · 在 Claude Code 中输入 /xiaoye-MapleStory-dev' }
+  'claude'    { Write-Host '  · 在 Claude Code 中输入 /xiaoye-maplestory-dev' }
   'agents'    { Write-Host '  · 通用目录，多个 Agent 共用此 skill' }
 }
 Write-Host '  · 工具链自检    : .\install.ps1 -Check'

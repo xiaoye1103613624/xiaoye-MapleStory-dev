@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# install.sh — 安装 xiaoye-MapleStory-dev skill 到各 Agent 平台的 skills 目录
+# install.sh — 安装 xiaoye-maplestory-dev skill 到各 Agent 平台的 skills 目录
 #
 # 兼容 POSIX sh（bash / dash / Git-Bash / WSL / macOS）。
 # 目标目录对照：
@@ -11,10 +11,10 @@
 
 set -eu
 
-SKILL_NAME="xiaoye-MapleStory-dev"
-SKILL_FILES="SKILL.md checklist.md feature-doc-template.md toolchain.md ui-photoshop.md ui-layout-qa.md ida-replication-experience.md"
+SKILL_NAME="xiaoye-maplestory-dev"
+SKILL_FILES="SKILL.md development-experience.md checklist.md feature-doc-template.md toolchain.md ui-photoshop.md ui-layout-qa.md ida-replication-experience.md"
 LAYOUT_SKILL_NAME="maplestory-ui-layout-qa"
-LAYOUT_SKILL_FILES="SKILL.md"
+LAYOUT_SKILL_FILES="$LAYOUT_SKILL_NAME/SKILL.md ui-layout-qa.md"
 
 TARGET="codebuddy"
 SCOPE="user"
@@ -151,8 +151,12 @@ else
   BASE="$PROJECT/$SUB/skills"
 fi
 DEST="$BASE/$SKILL_NAME"
+LEGACY="$BASE/xiaoye-MapleStory-dev"
+if [ -d "$LEGACY" ] && [ ! -e "$DEST" ]; then
+  warn "沿用已有的区分大小写的旧目录 $LEGACY，避免创建重复安装"
+  DEST="$LEGACY"
+fi
 LAYOUT_DEST="$BASE/$LAYOUT_SKILL_NAME"
-LAYOUT_SRC="$SCRIPT_DIR/$LAYOUT_SKILL_NAME"
 
 info "源目录 : $SCRIPT_DIR"
 info "主 skill 目标 : $DEST"
@@ -161,11 +165,8 @@ info "平台   : $TARGET  作用域: $SCOPE"
 
 # ---- 校验源文件 ----
 MISSING=""
-for f in $SKILL_FILES; do
+for f in $SKILL_FILES $LAYOUT_SKILL_FILES; do
   [ -f "$SCRIPT_DIR/$f" ] || MISSING="$MISSING $f"
-done
-for f in $LAYOUT_SKILL_FILES; do
-  [ -f "$LAYOUT_SRC/$f" ] || MISSING="$MISSING $LAYOUT_SKILL_NAME/$f"
 done
 if [ -n "$MISSING" ]; then
   err "源目录缺少文件:$MISSING"
@@ -183,8 +184,8 @@ for f in $SKILL_FILES; do
   fi
 done
 for f in $LAYOUT_SKILL_FILES; do
-  if [ -f "$LAYOUT_DEST/$f" ]; then
-    EXISTING="$EXISTING $LAYOUT_SKILL_NAME/$f"
+  if [ -f "$LAYOUT_DEST/${f##*/}" ]; then
+    EXISTING="$EXISTING $LAYOUT_SKILL_NAME/${f##*/}"
     CNT=$((CNT + 1))
   fi
 done
@@ -195,8 +196,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "  将创建目录 : $DEST"
   for f in $SKILL_FILES; do echo "  将复制     : $f"; done
   echo "  将创建目录 : $LAYOUT_DEST"
-  for f in $LAYOUT_SKILL_FILES; do echo "  将复制     : $LAYOUT_SKILL_NAME/$f"; done
-  echo "  将复制     : $LAYOUT_SKILL_NAME/ui-layout-qa.md (sidecar)"
+  for f in $LAYOUT_SKILL_FILES; do echo "  将复制     : $LAYOUT_SKILL_NAME/${f##*/}"; done
   [ "$CNT" -gt 0 ] && echo "  将覆盖     :$EXISTING"
   exit 0
 fi
@@ -220,9 +220,8 @@ done
 # ---- 复制布局 skill ----
 mkdir -p "$LAYOUT_DEST"
 for f in $LAYOUT_SKILL_FILES; do
-  cp "$LAYOUT_SRC/$f" "$LAYOUT_DEST/$f"
+  cp "$SCRIPT_DIR/$f" "$LAYOUT_DEST/${f##*/}"
 done
-cp "$SCRIPT_DIR/ui-layout-qa.md" "$LAYOUT_DEST/ui-layout-qa.md"
 
 # ---- 校验 ----
 ALL_OK=1
@@ -242,21 +241,20 @@ for f in $SKILL_FILES; do
   ok "$SKILL_NAME/$f ($S2 bytes)"
 done
 for f in $LAYOUT_SKILL_FILES; do
-  if [ ! -f "$LAYOUT_DEST/$f" ]; then
-    err "复制失败: $LAYOUT_SKILL_NAME/$f"
+  if [ ! -f "$LAYOUT_DEST/${f##*/}" ]; then
+    err "复制失败: $LAYOUT_SKILL_NAME/${f##*/}"
     ALL_OK=0
     continue
   fi
-  S1=$(wc -c < "$LAYOUT_SRC/$f" | tr -d ' ')
-  S2=$(wc -c < "$LAYOUT_DEST/$f" | tr -d ' ')
+  S1=$(wc -c < "$SCRIPT_DIR/$f" | tr -d ' ')
+  S2=$(wc -c < "$LAYOUT_DEST/${f##*/}" | tr -d ' ')
   if [ "$S1" != "$S2" ]; then
-    err "大小不一致: $LAYOUT_SKILL_NAME/$f ($S1 -> $S2)"
+    err "大小不一致: $LAYOUT_SKILL_NAME/${f##*/} ($S1 -> $S2)"
     ALL_OK=0
     continue
   fi
-  ok "$LAYOUT_SKILL_NAME/$f ($S2 bytes)"
+  ok "$LAYOUT_SKILL_NAME/${f##*/} ($S2 bytes)"
 done
-[ -f "$LAYOUT_DEST/ui-layout-qa.md" ] && ok "$LAYOUT_SKILL_NAME/ui-layout-qa.md (sidecar)"
 
 [ "$ALL_OK" -eq 1 ] || exit 4
 
@@ -266,9 +264,9 @@ echo "  · $SKILL_NAME -> $DEST"
 echo "  · $LAYOUT_SKILL_NAME -> $LAYOUT_DEST"
 printf '%b下一步：%b\n' "$C_INFO" "$C_RST"
 case "$TARGET" in
-  codebuddy) echo "  · 在 CodeBuddy 输入 /skills 确认已加载；或手动 /xiaoye-MapleStory-dev" ;;
+  codebuddy) echo "  · 在 CodeBuddy 输入 /skills 确认已加载；或手动 /xiaoye-maplestory-dev" ;;
   cursor)    echo "  · 在 Cursor 中确认 skill 已生效（含 maplestory-ui-layout-qa）" ;;
-  claude)    echo "  · 在 Claude Code 中输入 /xiaoye-MapleStory-dev" ;;
+  claude)    echo "  · 在 Claude Code 中输入 /xiaoye-maplestory-dev" ;;
   agents)    echo "  · 通用目录，多个 Agent 共用此 skill" ;;
 esac
 echo "  · 工具链自检    : ./install.sh --check"

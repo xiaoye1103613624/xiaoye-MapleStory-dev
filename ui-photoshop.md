@@ -1,6 +1,6 @@
 # 客户端 UI 绘制规范（Photoshop MCP）
 
-> 本文件是 `xiaoye-MapleStory-dev` skill 的 **reference 文档**（按需加载）。
+> 本文件是 `xiaoye-maplestory-dev` skill 的 **reference 文档**（按需加载）。
 > 绘制 / 重绘 / 生成冒险岛客户端 UI 图时**必读**；目标是完整还原原生观感，或按用户确认的参考图样式出图。
 
 相关：工具接入路径与配置见 [toolchain.md §7 Photoshop MCP](toolchain.md#7-photoshop-mcp)；入库走 orange-wz（禁止裸拷 `.img`）。
@@ -9,7 +9,7 @@
 
 ## 0. 何时使用
 
-用户提到或任务涉及下列任一情形时，加载本规范并走 Photoshop MCP：
+下列任务按需查阅本规范。完整分层出图使用 Photoshop MCP 工作流。仅需检查、效果图或扩图时，按目标选工具并交付相应预览，跳过无关的 PSD 和入库步骤。
 
 - 新增 / 修改客户端窗体、按钮、页签、图标底板、边框等 **UI 位图**
 - 「按原生样式画」「重绘这张图」「生成背包/技能/键盘… UI」
@@ -19,51 +19,39 @@
 
 ## 1. Agent 交互剧本（出图闭环）
 
-按序执行；跳步须在 `manifest.md` 说明原因。
+以下为完整分层出图流程。先看用户素材、目标版本的原生资源和实际窗口，不要求用户制作原型。
 
 | 步 | 动作 | 阻塞 / 默认 |
 | --- | --- | --- |
-| 1 | **样式裁决**（§2） | 有参考图 → 先问「跟图 or 原生」；未答 → **默认原生** |
-| 2 | **路径 / 样板**（§3–4） | 解析客户端路径；优先读落盘 notes；有路径则导出/登记样板；无样板 → v083 基线 + manifest 标注 |
+| 1 | **样式裁决**（§2） | 先核参考图用途和目标版本 |
+| 2 | **路径 / 样板**（§3–4） | 解析客户端路径；优先读落盘 notes；有路径则导出/登记样板；无同版样板时标明缺口，见 §4.4 |
 | 3 | **分辨率**（§5） | 默认 **1x**；2x 须用户明确并在 manifest 标 `scale` |
 | 4 | **版本目录**（§11） | 首次 `v1`，改动递增 `vN`；禁止覆盖旧版 |
 | 5 | **小组件生成**（§7–8、§10） | 用 prompt 骨架优先产出**可复用通用小组件**（边框角/边、底板、页签、按钮零件、关闭钮等），避免一张完整图烤死 |
 | 6 | **组件化拼装**（§10） | 在 PSD 内用小组件拼装整窗/整钮；保留可编辑图层（小组件 / 文字 / 素材）与画布旁「素材区」 |
-| 6.5 | **布局契约**（§15 / [ui-layout-qa.md](ui-layout-qa.md)） | 完整窗/面板：写 `layout:`（regions / overlays / sibling_rules）；先蒙版再摆上层；叠层几何过 L1–L5 |
+| 6.5 | **布局契约**（§15 / [ui-layout-qa.md](ui-layout-qa.md)） | 完整窗/面板：写 `layout:`（regions / overlays / sibling_rules）；先蒙版再摆上层；核对适用的 L1–L6 |
 | 7 | **状态派生**（§9） | **先按场景推断状态清单**（§9.0：点击类激活/未激活、悬停等；对齐 MapleButton 四态 / TwoSpriteButton 二态）；再优先 PS 规则从 `normal` 派生；不像原生再单态 AI 重生成 |
 | 8 | **preview 验收**（§13 + §15） | `photoshop_get_preview` + 对照清单与布局 PASS/FAIL 表；不合格迭代 |
 | 9 | **导出 vN**（§10–11） | PNG **与对应 `.psd`** → `docs/features/<功能>/ui/<组件>/vN/` + `manifest.md`（含 psd 路径、组件列表） |
-| 10 | **（可选）入库**（§12） | orange-wz：load → 写节点 → `save_as` → 原子替换 |
+| 10 | **（可选）入库**（§12） | 按 §12 隔离写入、复读并验目标端，部署另核授权 |
 
-话术（参考图）：
+## 2. 样式与布局
 
-> 你给了参考图。本次按**参考图样式**出，还是按客户端**原生**样式？未回复前我按原生处理。
-
----
-
-## 2. 样式裁决（门禁）
-
-| 情形 | 行为 |
-| --- | --- |
-| 用户**未**指定 UI 样式 | **默认原生**（按 §4–6 复刻） |
-| 用户给了参考图，要求重绘或生成 | **先问**：按参考图样式，还是按原生？ |
-| 已询问但用户未明确回复 | **默认原生** |
-| 用户明确「跟图 / 按我给的图」 | 按参考图风格，仍须出齐多状态（§9）、组件化拼装与 PSD 分层（§10），并做版本目录（§11） |
-
-禁止在未裁决时擅自混用「现代扁平 + 原生边框」等折中方案。
+- 按用户指定用途使用参考图，区分造型、功能分组和布局。未指定外观时沿用目标版本的原生控件。仅当来源冲突且影响选择时询问。
+- PC 的 083 和 282 分别采样。记录字体、边框、控件、各状态的实测色值与来源。按 [布局校验](ui-layout-qa.md) 处理跨版本布局选择，不把 083 的默认色板套给 282。
+- 扩图先标出保留区及新位置，核对原像素和接缝。交互文字尽量留给客户端渲染。母稿、无字素材与合成预览分开保存。
 
 ---
 
 ## 3. 客户端路径与会话记忆
 
-出图前须能对照原生资源（或用户确认的参考图）。**解析顺序**（自上而下，命中即用）：
+出图前须能对照原生资源（或用户确认的参考图）。按下列顺序找线索，先核实版本、资源根和用途，旧路径不能直接当作本次写入目标。
 
 1. **本会话已确认**的客户端 / `Data` 路径  
 2. **产物 notes**：`docs/features/<功能名>/notes/client-path.md`（或同目录等价笔记）  
 3. **项目约定**：`docs/features/_native-samples/` 旁的路径说明、或 `CLAUDE.md` / `AGENTS.md` / README / `docs/` 中的客户端路径  
 4. **其它功能**产物 notes / 历史清单中的路径  
-5. 仍未知 → **向用户索取**（示例：`E:\...\BeiDou-ClientV17\Data`）  
-6. 用户暂不给路径 → 使用 §6 **v083 通用原生经验**，并在 `manifest.md` 标注「未实测采样」
+5. 缺路径时先用现有素材，按 §4.4 标注证据缺口。确实依赖缺失的原图或版本时再询问。
 
 ### 3.1 必须落盘（避免重复追问）
 
@@ -131,9 +119,9 @@ skill 包本身不附带像素资源；Agent 在业务项目中维护上述目�
 
 ### 4.4 无样板时
 
-回退 §6 v083 经验基线；在该次 `manifest.md` 明确标注：
+仅目标为 083 时可参考 §6。其他版本沿用同版资料，缺样时标为待核。以下为 083 的示例。
 
-- `样板：无（v083 经验基线）`
+- `样板：无同版样板，待核（083 可参考 §6）`
 - `采样：未实测`（若亦无客户端路径）
 
 ---
@@ -149,27 +137,28 @@ skill 包本身不附带像素资源；Agent 在业务项目中维护上述目�
 
 ---
 
-## 6. v083 通用原生绘制语言（无实测时的默认）
+## 6. v083 原生绘制参考（只适用于 083）
 
 以下为经典 v083 系 UI **经验基线**；有实测 / 样板时以实测为准。
 
 ### 6.1 整体气质
 
 - **像素游戏 UI**：1x 像素对齐；硬边；轻微斜切立体边（亮边在上/左，暗边在下/右）
-- **材质**：木框、米黄羊皮纸、深蓝/青蓝标题条；偶见金属饰角
+- **材质**　以同类窗体为准。先找背景、边框、内容区和标题条的分界，只在样板采用木框或羊皮纸时沿用相应材质。
 - **信息密度**：偏紧凑，少留大块空白；对齐格子与页签
 
-### 6.2 常见配色倾向（非死板色号，生成时贴近）
+### 6.2 同版不同窗体的取色样例
 
-| 角色 | 倾向 |
-| --- | --- |
-| 窗体边框 | 暖棕 / 深棕木纹感 |
-| 内容底 | 米黄 / 浅褐羊皮纸，可有细纹理 |
-| 标题栏 | 偏蓝或青蓝，标题字浅色 |
-| 按钮默认 | 同系木色或灰蓝，有立体感 |
-| 按钮按下 | 整体压暗或高光/阴影对调 |
-| 禁用 | 降饱和、变灰、对比降低 |
-| 强调 / 确认 | 可略偏亮黄或青绿，仍保持像素边 |
+本仓 `xy_docs/个人情报/通用经验-冒险岛083原生UI绘制逻辑系统化规范.md` §11.5 收录以下原生位图采样。该文档与采样图留在源码仓。仅作对应 083 控件的查证线索，优先采用本次同窗口、同状态的素材。
+
+| 样本 | 记录色值 | 原生位图定位 |
+| --- | --- | --- |
+| 任务标题条 | `#4488BB` | Quest children_3 |
+| 角色粉、蓝标签 | `#D66293`、`#5E8FBA` | Stat children_0、children_1 |
+| 黄绿按钮 | `#BBCC33`、`#CCDD44` | Stat children_6 |
+| 装备槽、侧栏和边框 | `#BBCCDD`、`#557799`、`#7799AA` | Equip children_1、children_2 |
+
+对比原图与截图时，先对齐采样矩形、缩放、状态和透明度。避开文字及边线，记录区域、主色和像素数。技能行的浅蓝色与整窗背景主色来自不同区域，不能据此认定渲染色偏。
 
 ### 6.3 禁止（反「一眼 AI」）
 
@@ -188,16 +177,18 @@ skill 包本身不附带像素资源；Agent 在业务项目中维护上述目�
 
 ---
 
-## 7. Prompt / 生成模板
+## 7. Prompt / 生成模板（083 示例）
+
+以下前缀、材质、色板和禁项只适用于对应的 083 样板。为其他版本出图时，按同版参考替换这些描述，缺少样本先标为待核。
 
 生成前把下列骨架填入 `photoshop_generate_image`（或等价）prompt；**必嵌**：目标尺寸、像素硬边、原生配色、禁项、状态说明。
 
-### 7.1 公共前缀（所有组件）
+### 7.1 083 组件前缀
 
 ```text
 MapleStory classic v083-style game UI bitmap, exactly {W}x{H} px, 1x native pixels,
-sharp pixel-hard edges, no anti-aliased glow, wood/parchment/UI chrome matching
-classic MapleStory client, colors: {border/bg/title RGB or “match sample”}.
+sharp pixel-hard edges, no anti-aliased glow, match the reference window materials,
+colors: {border/bg/title RGB or “match sample”}.
 FORBIDDEN: purple-indigo gradients, glassmorphism, soft gaussian glow, neon outlines,
 pill capsules, Material/iOS flat, photo-real materials, thick drop shadows, painterly noise.
 Opaque or transparent BG as needed for control. Output clean sprite, no mockup chrome.
@@ -209,7 +200,7 @@ Opaque or transparent BG as needed for control. Output clean sprite, no mockup c
 {公共前缀}
 Nine-slice window frame for MapleStory UI: separate or labeled tiles
 nw/n/ne/w/c/e/sw/s/se. Corners fixed size; edges/center tileable without seam or blur.
-Title bar {H}px, border thickness ~{N}px, parchment content area. Style: {native|ref}.
+Title bar {H}px, border thickness ~{N}px, {sampled material} content area. Style: {native|ref}.
 State: static frame (no button states). Match sample: {path or “v083 baseline”}.
 ```
 
@@ -218,7 +209,7 @@ State: static frame (no button states). Match sample: {path or “v083 baseline�
 ```text
 {公共前缀}
 MapleStory UI button sprite, size {W}x{H}. Generate ONLY the “normal” state first:
-beveled wood/blue-gray, light top-left / dark bottom-right. Label area empty or {text}.
+{sampled material, bevel and light direction}. Label area empty or {text}.
 Do NOT generate mouseOver/pressed/disabled in this pass — those will be derived in PS.
 ```
 
@@ -372,7 +363,7 @@ sw  s  se
 
 ---
 
-## 11. 版本目录与 manifest
+## 11. 版本目录与 manifest（完整分层交付）
 
 业务项目内路径：
 
@@ -397,7 +388,7 @@ docs/features/<功能名>/ui/<组件名>/v2/
 - scale：1x | 2x
 - 目标尺寸：WxH（逻辑像素；2x 时注明资源像素）
 - 状态列表：normal, mouseOver, pressed, disabled, …
-- 样板：_native-samples/<类>/… | 无（v083 经验基线）
+- 样板：_native-samples/<类>/… | 无同版样板，待核（083 可参考 §6）
 - 采样路径 / 客户端：… | 未实测
 - 目标节点路径：UIWindow.img/.../BtXxx/（已知时 **必填**；未知写「待定」）
 - 文件→节点映射：见下表
@@ -446,20 +437,20 @@ docs/features/<功能名>/ui/<组件名>/v2/
 1. 确认目标 .img 与节点路径（manifest）
 2. orange-wz：load 资源（勿在客户端占用时强写 live）
 3. 按映射写入/替换画布节点（PNG → 节点）
-4. save_as 到「非 loaded 根」的临时/旁路路径
-5. 原子替换到客户端 Data（关客户端或按占用策略）
-6. 抽样 verify 节点；结果写入功能 README / patches
+4. save_as 到独立输出。跨版本按目标仓规显式转换，释放本轮会话
+5. 按目标规格复读、抽样 verify，用隔离客户端自检、短启并验证对应入口
+6. 明确部署时再核实目标、备份、占用和回滚，按仓规原子替换并复核
 ```
 
 - **禁止**对 live `.img` 裸拷覆盖  
-- 占用冲突：同主 skill「插件同步与进程占用」  
+- 遇到占用保留现场。无授权不得结束用户进程或覆盖文件。
 - 细节与端口：见 toolchain orange-wz 节
 
 ---
 
-## 13. 验收自动化清单（交付前必过）
+## 13. 出图验收清单
 
-Agent **必须**在交付前逐项执行；任一项不合格 → 迭代后再交。
+按本轮交付内容逐项验收。仅检查布局或出预览时跳过分层稿、完整版本目录及入库等不适用项。证据缺失标未验。
 
 ### 13.1 对照 manifest
 
@@ -467,7 +458,7 @@ Agent **必须**在交付前逐项执行；任一项不合格 → 迭代后再�
 - [ ] 目标尺寸与导出 PNG 一致（像素）
 - [ ] 状态齐全：已按 §9.0 场景推断；可点/可选控件含激活与未激活；交互件含 mouseOver 等适用态（MapleButton 四态 / TwoSpriteButton 二态等）
 - [ ] `目标节点路径` 已填或明确「待定」
-- [ ] 样板 / 采样来源已写（含「无样板 + v083 基线」）
+- [ ] 样板 / 采样来源已写（写明目标版本，缺同版样板标待核）
 - [ ] `psd` 路径已填；同版目录有对应 `.psd`（或源路径可打开）
 - [ ] `组件列表` 已列（完整 UI）；拼装所用小组件与图层组可对应
 
@@ -488,7 +479,7 @@ Agent **必须**在交付前逐项执行；任一项不合格 → 迭代后再�
 
 ### 13.4 流程与产物
 
-- [ ] 样式裁决正确（默认原生 / 已问跟图）
+- [ ] 目标版本和参考图用途明确，同版控件及交互状态分别对照
 - [ ] 客户端路径已解析或已标注未实测；用户给过的路径已落盘 notes
 - [ ] 已写入 `docs/features/<功能名>/ui/<组件>/vN/`（PNG + `.psd` + `manifest.md`）
 - [ ] 需入库：已走 §12 orange-wz 并抽样验证（仅 PNG 节点）
@@ -499,12 +490,12 @@ Agent **必须**在交付前逐项执行；任一项不合格 → 迭代后再�
 
 - [ ] `manifest` 已含 `layout:`（regions / overlays / sibling_rules），或已注明「无叠层，免 layout」
 - [ ] 拼装时曾用 region 蒙版（或等价标尺）约束上层位置
-- [ ] L1 色区归属、L2 安全区/裁切、L3 边距网格、L4 兄弟对齐、L5 原生习惯 — 均有 PASS/FAIL 表
+- [ ] L1 色区归属、L2 安全区/裁切、L3 边距网格、L4 兄弟对齐、L5 原生习惯、L6 动态空态逐项记录，缺证据标未验
 - [ ] 无 FAIL 项残留；建议修正已落实并复检
 
 ---
 
-## 14. Photoshop MCP 工作流（接入摘要）
+## 14. Photoshop MCP 完整分层交付流程
 
 **接入路径与配置模板（必读）**：[toolchain.md §7](toolchain.md#7-photoshop-mcp)。
 
@@ -527,7 +518,7 @@ Agent **必须**在交付前逐项执行；任一项不合格 → 迭代后再�
 
 1. **下层定区、上层入区**：背景素材的标题条 / 羊皮纸 / 灰底等色块 = `content_regions`；按钮、标题、列表只能落在对应区内。  
 2. **clip 区不溢出**：上传区、列表、功能内容 `clip: true` 时不得画出 padding 内缩矩形。  
-3. **网格边距**：默认 4/8px；对齐误差 1x ≤ 1px。  
+3. **网格边距**：优先用本版实测值，无样板的 1x 初稿可用 4/8px 和 1px 容差。
 4. **兄弟对齐显式化**：底对齐 / 左对齐 / 居中等写入 `sibling_rules`，禁止同排混用。  
 5. **验收可审计**：必须输出 Layout QA PASS/FAIL 表，禁止「看起来还行」。
 
@@ -535,7 +526,7 @@ Agent **必须**在交付前逐项执行；任一项不合格 → 迭代后再�
 
 ```text
 先贴 bg → 半透明 region 蒙版 → 再放 overlays；
-控件中心落在 fill_hint 色带内；clip 不溢出；sibling 同对齐 + 4/8 gap。
+控件中心落在 fill_hint 色带内；clip 不溢出；sibling 按契约对齐并核对实测 gap。
 ```
 
 ### 15.3 与绘制剧本的衔接
@@ -550,6 +541,6 @@ Agent **必须**在交付前逐项执行；任一项不合格 → 迭代后再�
 
 - [SKILL.md](SKILL.md) — 主规范门禁与闭环
 - [ui-layout-qa.md](ui-layout-qa.md) — 布局契约 / 色区安全区 / 对齐校验全文
-- [maplestory-ui-layout-qa/SKILL.md](maplestory-ui-layout-qa/SKILL.md) — 布局校验独立 skill
+- `maplestory-ui-layout-qa` — 布局校验独立 skill
 - [toolchain.md](toolchain.md) — Photoshop / orange-wz 接入
 - [checklist.md](checklist.md) — 交付检查清单

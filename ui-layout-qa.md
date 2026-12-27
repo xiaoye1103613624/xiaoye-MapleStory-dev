@@ -1,8 +1,8 @@
 # 冒险岛 UI / 素材布局契约与审美校验
 
-> 本文件是 `xiaoye-MapleStory-dev` 的 **reference**；出图拼装与交付前布局验收时加载。  
-> 轻量触发入口（仅布局/对齐/安全区）：独立 skill [`maplestory-ui-layout-qa`](maplestory-ui-layout-qa/SKILL.md)。  
-> 绘制规范本体：[ui-photoshop.md](ui-photoshop.md)。
+> 主技能 `xiaoye-maplestory-dev` 与独立技能 `maplestory-ui-layout-qa` 共用本规范。完整绘制另读主技能目录的 `ui-photoshop.md`。
+
+**先确定目标版本、平台、主题、语言和实际比例。** 双主题分别对照原版控件，记录色值来源、节点或采样区。区分功能分组和皮肤。XiaoYe 为 083 引入 282 功能且需调整布局时，同尺度比较参考 282 分组与改良 083 排列，两案都使用 083 样式，定稿前保留默认。
 
 ---
 
@@ -33,7 +33,7 @@
 
 ## 2. Layout Contract（出图/拼装前必写）
 
-写入该次 `manifest.md` 的 `layout:` 段（YAML 或等价表格均可）。有原生对照时：**优先 orange-wz origin / 控件矩形 + REA/IDA 布局逻辑反推**，禁止纯猜。
+仅需方案或诊断时在回复中列出依据与待测项。实际拼装时写入 `manifest.md` 的 `layout:` 段（YAML 或等价表格均可）。有原生对照时：**优先 orange-wz origin / 控件矩形 + REA/IDA 布局逻辑反推**，禁止纯猜。
 
 ```yaml
 layout:
@@ -98,14 +98,22 @@ layout:
 
 ---
 
+### 2.3 点击偏移与状态误判
+
+- 将背景、控件可见墨迹和命中范围分别标注，坐标统一到客户区。先按源码核对原点、缩放、窗口偏移、分页和滚动，再对比四边内外的实际输入。命中区可以大于可见图形，但不能误触邻项。
+- 对照目标主题的原帧及 alpha，核实选中、悬停、禁用由文字、底图还是代码绘制。不要直接将 083 的粉灰页签或状态命名套到其他控件。
+- 记录普通、悬停、按下、禁用、取消、关闭等适用状态。动态内容核对有数据与空数据。切主题、翻页、窄窗、长文案和跨 DPI 后复查。预览只证明该图的几何结果，实际交互另列证据。
+
 ## 3. 默认边距与网格
+
+原版实测值和已选定的布局优先。以下仅用于缺少样板的初稿。
 
 | 项 | 1x 默认 |
 | --- | --- |
 | 间距网格 | **4px**（大间隔可用 8） |
 | region 内边距 `padding` 未写时 | `[4, 4, 4, 4]`；内容密集窗可 `[8, 8, 8, 8]` |
 | 对齐误差 `tol_px` | **≤ 1px** |
-| 禁止 | 13、7、22 等非网格 magic number 作为常规间距 |
+| 例外 | 有原生或契约依据时记录实测间距，保留非网格值 |
 
 2x 时：几何数值按 scale 加倍；`tol_px` 可放宽到 2。
 
@@ -117,24 +125,24 @@ layout:
 | --- | --- | --- |
 | L1 | **色区归属** | 每个 overlay 的几何中心落在所属 region 内，且 visually 落在 `fill_hint` 色带内（不压边框/装饰纹） |
 | L2 | **安全区 / 裁切** | `clip: true` 的控件完全落在 region 的 padding 内缩矩形内 |
-| L3 | **边距** | 相对 region 边缘的空隙 ≥ 约定 padding；间距落在 `grid` 上 |
+| L3 | **边距** | 相对 region 边缘的空隙 ≥ 约定 padding；间距满足实测或约定的 `gap`，未指定时参考 `grid` |
 | L4 | **兄弟对齐** | `sibling_rules` 同组对齐误差 ≤ `tol_px`；`gap` 一致 |
 | L5 | **原生一致性** | 与 `_native-samples/` 同类窗（关闭钮、标题、页签习惯）并排不违和 |
 | L6 | **空态可见**（若含动态内容） | 无数据时仍有占位，不整片空白冒充「没做」；与主 skill「子窗排查」一致 |
 
-任一项 FAIL → 给出建议 `dx/dy` 或改 padding/gap，迭代后再交。
+有 FAIL 时给出 `dx/dy` 或 padding、gap 修正并复核。证据缺失标未验，无动态内容等不适用项写明原因，不能算作实测通过。
 
 ---
 
-## 5. Agent 执行剧本
+## 5. 完整拼装流程
 
 ```
 1. 读/建 Layout Contract → 写入 manifest.md
 2. 有客户端路径：orange-wz 查 bg / 控件 origin，校正 rect（可记 evidence）
-3. PS：贴 bg → 建半透明 region 蒙版层（命名 region/*）→ 再放 overlays
+3. 合成预览或在 PS 中贴 bg → 建半透明 region 蒙版层（命名 region/*）→ 再放 overlays
 4. photoshop_get_preview（或导出合成 PNG）
 5. 按 §4 出 PASS/FAIL 表（禁止只说「看起来还行」）
-6. FAIL 项修正 → 再 preview → 全部 PASS 才进入 ui-photoshop §13 其余项 / 入库
+6. FAIL 项修正 → 再 preview → 适用项通过后继续出图验收。入库另核授权和目标
 ```
 
 可选：真机或原端截图用 OmniParser 框控件，与 contract 的 region 对比（截图仍是备选，坐标优先 IMG）。
@@ -149,7 +157,7 @@ layout:
 MapleStory 1x pixel UI compositing. Bottom layer = background sprite.
 Draw translucent content_regions masks first, then place overlays ONLY inside their region.
 Rules: overlay center must sit in fill_hint color band; clip:true must not overflow padded region;
-sibling groups share one align mode; gaps snap to 4/8 px grid. No guessing — use Layout Contract rects.
+sibling groups share one align mode; use measured or agreed gaps. No guessing — use Layout Contract rects.
 ```
 
 ### 6.2 校验阶段（验收专用）
@@ -160,8 +168,8 @@ sibling groups share one align mode; gaps snap to 4/8 px grid. No guessing — u
 规则：
 1) 每个 overlay 几何中心必须落在所属 region 内，且不压 region 外的边框/装饰。
 2) clip:true 内容不得超出 region 的 padding 内缩矩形。
-3) sibling_rules：同组对齐一致，gap 用统一网格（4/8）。
-4) 对齐误差：1x 下 ≤1px；超差标 FAIL 并给出建议 dx/dy。
+3) sibling_rules：同组对齐一致，gap 按本版实测或约定。
+4) 对齐误差：按约定 tol_px；超差标 FAIL 并给出建议 dx/dy。
 5) 输出：PASS/FAIL 表（控件、期望、实测、建议修正）。禁止只说「看起来还行」。
 对照：有原生样板则先比样板，再比通识审美。
 ```
@@ -170,21 +178,21 @@ sibling groups share one align mode; gaps snap to 4/8 px grid. No guessing — u
 
 ```text
 按 FAIL 表逐项改 PSD 图层位置（优先改坐标，不重烤整图）。
-改完重新 preview，只复检失败项与受影响 sibling 组，直到全部 PASS。
+改完重新 preview，只复检失败项与受影响 sibling 组，直至适用项通过或明确标注未验原因。
 ```
 
 ---
 
 ## 7. 验收输出格式（必须）
 
-写入 `manifest.md`「布局验收」或 `notes/layout-qa-<组件>-vN.md`：
+仅需判断时直接回复。交付完整窗时写入 `manifest.md` 或 `notes/layout-qa-<组件>-vN.md`。点击与拖放另列交互结果，记录原始和缩放后的命中实测或未验，不能用 L1–L6 代替。
 
 ```markdown
 # Layout QA — <组件> / vN
 
 - Contract：见 manifest layout:
 - Preview：<路径或 PS 文档名>
-- 结果：PASS | FAIL
+- 结果：PASS | FAIL | 未验 | 不适用
 
 | ID | 控件/规则 | 期望 | 实测 | 判定 | 建议 |
 | --- | --- | --- | --- | --- | --- |
@@ -198,8 +206,8 @@ sibling groups share one align mode; gaps snap to 4/8 px grid. No guessing — u
 
 | 文档 | 关系 |
 | --- | --- |
-| [ui-photoshop.md](ui-photoshop.md) | 出图/多状态/组件化；本文件补「叠层几何」；§13 须含本文件 §4 |
-| [SKILL.md](SKILL.md) 子窗排查 | 渲染原点不一致、值未对齐烘焙标签 → 用本文件 contract + 量像素 |
+| 主技能 `ui-photoshop.md` | 出图/多状态/组件化；本文件补「叠层几何」；§13 须含本文件 §4 |
+| 主技能 `SKILL.md` 子窗排查 | 渲染原点不一致、值未对齐烘焙标签 → 用本文件 contract + 量像素 |
 | orange-wz / REA / IDA | rect / origin 的权威来源 |
 | OmniParser | 仅主路径不足时的视觉框备选 |
 
