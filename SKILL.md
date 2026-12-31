@@ -12,11 +12,13 @@ description: >-
 
 ## 从哪里开始
 
-- **本机 083**　先读 `%USERPROFILE%\.codex\maple083\WORKFLOW.md`、对应仓库 `AGENTS.md` 及其指向的文件。新开发基线为 `E:\project\XiaoYe-MS-Client` 与 `E:\project\XiaoYe-MS-Server` 的 `main`。先核对实际根目录、分支、HEAD 与已有差异，不自动切分支。旧 `MapleStory-Client`、`BeiDou-Server_s9` 仅供溯源。
+- **本机 083**　先读 `%USERPROFILE%\.codex\maple083\WORKFLOW.md`、对应仓库 `AGENTS.md` 及其指向的文件。双仓为 `E:\project\XiaoYe-MS-Client` 与 `E:\project\XiaoYe-MS-Server`。核对任务指定的工程与版本、实际分支、HEAD 和已有差异，不自动切分支。区分双仓的 `083`、`282`、`main` 与独立工程 `E:\project\XiaoYe-083`。旧 `MapleStory-Client`、`BeiDou-Server_s9` 仅供溯源。
 - **本机 XiaoYe 接手或跨端**　先读新服务端 `xy_docs/项目总控/README.md`、`任务总表.md`，按任务号对照专项最新记录、会话末轮、当前源码和 Git。需要历史时查 `会话索引.md` 和项目范围的 Engram，新旧仓分别用绝对路径检索。暂停和待决策项保留原状态。
 - **其他项目**　从目标仓库发现入口、构建、资源映射和提交约定。下文标注“本机 083”或“XiaoYe”的路径、分工、主题及权限仅在对应环境适用。
 
 按问题选读 [跨会话开发经验](development-experience.md)，不必每次通读所有参考文件。
+
+本机查功能、目录和历次验收时，按需检索技能源码仓 `E:/project/xiaoye-MapleStory-dev/xy_docs/开发复盘/` 的 `客户端UI目录.md`、`版本配色与布局.md`、`开发问题与版本经验.md` 或离线 `index.html`。索引是历史快照，按当前工程的总控、实际加载分支与运行包复核。其他机器可在本技能源码仓的同名相对目录查找。
 
 | 需要判断的事 | 查阅位置 |
 | --- | --- |
@@ -24,7 +26,7 @@ description: >-
 | 低帧率、输入丢失、移动端完成度 | §01 |
 | SQL 重构、后台权限、存档与压测结论 | §02、§05 |
 | 战斗段数、职业、地图、奖励或旁观端不一致 | §03 |
-| 双主题、交互误扣、资源能读却不能用 | §04、[布局校验](ui-layout-qa.md) |
+| 主题与资源回退、交互误扣、资源能读却不能用 | §04、[布局校验](ui-layout-qa.md) |
 | 合并验证、断线、重复结算和版本漂移 | §05、[交付检查](checklist.md) |
 | 原生行为或版本差异缺证据 | [原生对照经验](ida-replication-experience.md) |
 | 出图、分层、状态帧与入库 | [绘制规范](ui-photoshop.md) |

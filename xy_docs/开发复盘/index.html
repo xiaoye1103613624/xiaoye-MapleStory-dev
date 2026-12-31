@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>冒险岛开发手册 · 客户端与 UI 索引</title>
+<style>
+:root{--ink:#182e31;--gray:#516466;--line:#d6e0de;--mint:#d8f3e6;--green:#12614f;--sheet:#fafbf8;--mono:Consolas,"Cascadia Code",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--sheet);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
+a{color:var(--green);text-underline-offset:4px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{padding:0;border:0;background:none}
+button:hover,a:hover{color:#a23e1e}
+:focus-visible{outline:3px solid #c45532;outline-offset:3px}
+.wrap{max-width:1310px;margin:auto;padding-inline:clamp(16px,4vw,55px)}
+header{background:#122f31;color:#fff;padding:25px 0 30px}
+.top,.bar,.controls,.examples,.meta,nav,.source,.jump,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.top,.bar,.meta{justify-content:space-between}
+.top{font-size:13px;color:#b4d6cb}
+.brand{display:inline-flex;align-items:center;gap:10px;color:#fff;letter-spacing:1px;font-weight:bold}
+.brand svg{width:24px;height:24px}
+.top a{color:#daf3eb;text-decoration:none;border-bottom:1px solid #587777}
+.top a:hover{color:#ffb38e}
+nav{gap:20px}
+h1{font-size:clamp(25px,4vw,38px);letter-spacing:1px;margin:20px 0 5px;line-height:1.35}
+.sub{color:#b4d6cb;margin:0 0 20px;font-size:14px}
+.controls{gap:8px}
+.search,select{border-radius:7px;background:white;color:var(--ink);height:52px}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 17px}
+.search svg{width:19px;flex:none}
+input{min-width:0;width:100%;background:none;border:0;padding:0;font-size:16px}
+input:focus{outline:none}
+.search:focus-within{outline:3px solid #6dd4ac}
+kbd{border:1px solid var(--line);color:var(--gray);padding:1px 6px;border-radius:4px;font:14px var(--mono)}
+select{border:none;padding:0 13px;font-weight:600}
+.examples{margin-top:15px;font-size:13px;color:#c1d8d1;gap:7px}
+.examples button{color:#e7f8f0;padding:2px 10px;border:1px solid #527575;border-radius:20px}
+.examples button:hover{background:var(--mint);color:var(--green)}
+.tabs{gap:7px 22px;padding:17px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--gray);border-bottom:3px solid transparent;padding:5px 0 12px}
+.tabs small{font:12px var(--mono);padding:2px 5px;border-radius:4px;background:#e8eeec}
+.tabs [aria-pressed=true],.tabs button:hover{color:var(--green);border-color:var(--green)}
+.tabs [aria-pressed=true] small{background:var(--mint)}
+.bar{padding:13px 0;color:var(--gray);font-size:13px;gap:5px}
+.bar button,.link{color:var(--green);font-weight:bold}
+.bar button:hover,.link:hover{text-decoration:underline}
+.note{border-left:3px solid #cf7536;background:#fff4e5;padding:9px 15px;font-size:14px;margin:2px 0 20px;color:#654720}
+h2{margin:25px 0 10px;font-size:18px;line-height:1.5}
+h2:first-child{margin-top:9px}
+.sheet{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:white}
+.row{display:grid;grid-template-columns:1.05fr 1.52fr 1.55fr 1.64fr;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.row.three{grid-template-columns:1fr 1.9fr 2.1fr}
+.row div{padding:13px 15px;min-width:0}
+.row div:first-child{font-weight:bold}
+.row:not(.head):hover,article:hover{background:#f5faf6}
+.row.head{border-top:0;color:#496361;background:#e8f0ed;font-size:13px;font-weight:bold}
+.row.head div{padding-block:9px}
+.link{overflow-wrap:anywhere;text-align:left;font-family:var(--mono);font-size:14px}
+.swatch{display:inline-flex;align-items:center;gap:5px;padding:2px 5px;border:1px solid var(--line);border-radius:4px;font:13px var(--mono);vertical-align:middle;background:white;margin:1px 1px 1px 0}
+.swatch i{width:21px;height:21px;border-radius:3px;border:1px solid #0002;background:linear-gradient(var(--sample),var(--sample)),repeating-conic-gradient(#d6d6d6 0 25%,white 25% 50%) 0/10px 10px}
+article{border-top:1px solid var(--line);padding:14px 18px;overflow-wrap:anywhere}
+article:first-child{border:0}
+article b{font-size:16px}
+.source{gap:6px 12px;margin-top:5px}
+.source button{font:14px/1.5 var(--mono);text-align:left;color:var(--green);overflow-wrap:anywhere}
+.source button:hover{text-decoration:underline}
+.refs{font:13px/1.7 var(--mono);color:var(--gray);margin-top:5px}
+summary{cursor:pointer}
+#more{display:block;margin:24px auto;padding:9px 22px;background:var(--mint);color:var(--green);border-radius:6px}
+#more[hidden]{display:none}
+footer{border-top:1px solid var(--line);margin:36px auto 0;padding:18px 0 28px;color:var(--gray);font-size:13px}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 18px;background:var(--ink);color:white;border-radius:8px;max-width:94vw;overflow-wrap:anywhere;z-index:3}
+#notice:empty{display:none}
+.empty{padding:30px 0}
+.jump{gap:7px}
+.jump a{color:var(--green)}
+@media(max-width:840px){
+ .tabs{gap:4px 14px;padding-top:8px}.tabs button{padding:6px 0;font-size:14px}
+ .row,.row.three{display:block;padding:9px 13px}.row div{padding:4px 0}
+ .row.head{display:none}.row.head+.row{border:0}
+ .row div:not(:first-child)::before{content:attr(data-label);display:block;color:var(--gray);font-size:12px;margin-bottom:1px}
+ header{padding:17px 0 22px}.top{gap:6px}nav{gap:13px}
+}
+@media(max-width:600px){
+ .controls{display:grid;grid-template-columns:minmax(0,1fr)}select{height:39px;font-size:14px}
+ .sub{font-size:13px;margin-bottom:12px}.examples{gap:6px}.examples button{font-size:12px}
+ h1{margin-top:14px}.search{padding:0 11px}.bar{font-size:12px}.tabs{gap:2px 12px}
+ .search kbd{display:none}article{padding:11px}.meta{gap:4px}
+}
+</style>
+</head>
+<body>
+<header id="start"><div class="wrap">
+<div class="top"><span class="brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#ff9465"><path d="M2 3h8v8H2zm12 0h8v8h-8zM2 15h8v7H2z"/><path fill="#98dfbb" d="m18 13 5 5-5 5-5-5z"/></svg>冒险岛开发手册</span>
+<nav aria-label="阅读原文"><a href="客户端UI目录.md">目录原文</a><a href="版本配色与布局.md">视觉对照</a><a href="开发问题与版本经验.md">开发复盘</a></nav></div>
+<h1>客户端与 UI 索引</h1>
+<p class="sub">2026.12.27 – 12.31　/　截至 G1829　·　按功能、窗口类、资源节点或处理类查找</p>
+<div class="controls">
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input id="q" type="search" aria-label="搜索记录与源码" placeholder="输入关键词，空格组合检索" autocomplete="off"><kbd>/</kbd></label>
+<select id="scope" aria-label="筛选源码快照"><option value="">全部源码快照</option><option>双仓 083</option><option>归档 282</option><option>独立 083</option></select>
+</div>
+<div class="examples" id="examples"><span>常查</span><button>仓库</button><button>宠物 524</button><button>V 矩阵</button><button>技能窗</button><button>键盘</button><button>223 配色</button><button>282.5</button><button>G1829</button></div>
+</div></header>
+<main class="wrap">
+<div id="tabs" class="tabs" role="group" aria-label="内容分类"></div>
+<div class="bar"><span id="count" aria-live="polite"></span><button id="reset">清空筛选</button></div>
+<div class="note" id="note"></div>
+<div id="results"></div>
+<button id="more" hidden>继续显示</button>
+<footer><div class="meta"><span>离线快照　·　可点击窗口类名继续查，点击色块复制 HEX</span><a href="#start">回到顶部 ↑</a></div>
+<p>资源路径依据本机源码和已有核验记录。色样来自已有 PNG 与原件统计。本轮 orange-wz 未连接，未重新读取原始包。G1824 为本次复盘内最后有部署清单的版本，G1825 至 G1829 仅计候选或隔离验证。</p>
+<div class="jump"><span>本机样本</span><a href="file:///E:/project/XiaoYe-MS-Client/xy_docs/装备信息框双样式/底栏与键位统一/预览/four083-zh-CN-1024x768.png">083 四窗</a> · <a href="file:///D:/Maple083/reports/G1801-e225719301e44792928e62d39e18fd52/cms/quickslots-800.png">国服键位</a> · <a href="file:///D:/Maple083/reports/G1801-e225719301e44792928e62d39e18fd52/fallback/quickslots-800.png">台服后备</a> · <a href="file:///D:/Maple083/reports/G1794-0b9f76b2579b4999a4722dadae5ce639/index.html">矩阵与技能对照</a></div>
+</footer>
+</main>
+<div id="notice" role="status"></div>
+<script type="application/json" id="data">[
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["工程边界","E:/project/XiaoYe-MS-Client 与 E:/project/XiaoYe-MS-Server","083 为本次双仓快照，282 是同仓归档。查归档用 git show 加提交号。E:/project/XiaoYe-083/client 是单独项目，目录和可用窗口都不同"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["窗口没有打开","IO/UIStateLogin.cpp、IO/UIStateGame.cpp、IO/UIStateCashShop.cpp","先选登录、游戏、商城场景。查注册、创建、打开条件及同类窗口互斥"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["窗口类型与事件","IO/UIElement.h、IO/UI.cpp、IO/Window.cpp","从 Type 和窗口类查激活、层级、焦点、鼠标键盘路由。拖动再查 IO/UIDragElement.h"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["菜单、快捷键与底栏","IO/HudActionCatalog.h、IO/HudActionDispatch.inl、IO/UIStateGame.cpp","从 hud.action.* 文本追动作 id、组、icon083、icon282、menu282 和实际分发。图标号和执行动作分开查"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["窗口主体与拆分文件","IO/UITypes/*.cpp、*.h、*.inl","查 draw、send_cursor、button_pressed 和被包含的子文件。小窗可合在 UIMiscShells.h。看不到同名 cpp 时先查类名和 include"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["按钮、说明框、浮层","IO/Components/MapleButton、TwoSpriteButton、AreaButton、EquipTooltip、ItemTooltip、SkillTooltip、MapTooltip","检查各状态纹理、文字测宽、origin、命中与浮层避让。共用部件改动要回看其它调用方"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["松散图片与布局","源码 UI/ 下的 Creation、MapInfo、MapMobDrops、MapSearch、MapSide、SideIcons、SysOpt，另查 assets/","从相应加载调用找散图和布局。运行时 Data/UI 属于游戏数据，使用另一套定位逻辑"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["绘制与主题","Graphics/、Util/UiAssetResolve.cpp、Util/InfoBarStyle.h、IO/UITypes/NativeUI282.h","从主题分支追 cms_*、cms_canvas、canvas_for，检查实际加载组、画布来源和回退。类名后缀仅供查找"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["中文英文、字体","locale/zh-CN.ini、locale/en-US.ini、Util/Locale.cpp、fonts/","按键名反查所有使用点，确认文字来自翻译表、运行数值或原图。英文宽度、数字增长、换行和裁切单列"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["游戏数据与道具","源码 Data/、Character/Inventory、Gameplay/","ItemData、SkillData 等为 C++ 数据类。功能显示不对时沿物品实例、角色状态和游戏逻辑追溯"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["发收包与业务","Net/Packets/、Net/Handlers/、Net/PacketSwitch.cpp","客户端发包查符号，回包查注册与 Handler。同一个源文件可能放多个包或本地结构"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["服务端与存档","XiaoYe-MS-Server/gms-server/src/main/java/org/gms/net/PacketProcessor.java","服务端从注册查处理类，再看业务、事务和持久化。以实际分支为准，别把同名客户端处理类当成服务端"]],
+["目录","客户端目录 · 从症状找文件",["先查什么","目录或入口","用途与下一步"],["回归与证据","tools/sysopt/、tests/、xy_docs/282单界面/、服务端 xy_docs/项目总控/","282单界面 内有大量“国服”专题。按 G 编号关联 D:/Maple083/reports。查原图、运行图、交互与服务端结果各自的证据"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["083 桌面基础数据","E:/MXD/BeiDou-Client-xy/Data/，XY_DATA_DIR、data.dir、data.format","Util/Resource/ResourceService.cpp、ResourceLocator.cpp、Backends.cpp。auto 或指定 img、nx、wz。IMG 看目录树，NX/WZ 看对应包。可用候选按探测得分选，同分先取环境、配置、程序目录及 Data、父目录及 Data、工作目录及 Data"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["083 数据分区","Data/UI、Map、String、Character、Item、Skill、Npc、Mob、Etc 等逻辑根","窗框按钮查 UI，场景和地理查 Map，名称查 String，角色外观查 Character，道具与技能图标再查 Item、Skill。NPC 或怪物形象查 Npc、Mob。核对加载格式后再定物理文件"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["CMS 223 国服","D:/MXD223/冒险岛online/Data，Util/Cms223Data.h。223 按本机资源目录标识，未核 EXE 补丁号","XY_CMS223_DATA 优先，其次工作目录 themes/cms223.path 首行 UTF-8。路径指向 Data。读取有缓存，不能仅凭配置文件内容判断已生效"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["TMS 282.5 台服","E:/download/TMS282.5/282/Data，IO/UITypes/InfoBar282.h、Util/Login282Assets.h","XY_TMS282_DATA、工作目录 themes/282.path、本机 %LOCALAPPDATA%/Maple083/themes/282.path。检查具体入口的选取结果和完整基础包"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["CMS 223 与 TMS 282.5 分卷","Data/UI/UI_000.wz → 窗口 .img → 节点 → _outlink → 实际归属包的 _Canvas/_Canvas_NNN.wz","先查定义、原点和状态，跟随实际引用到对应版本的图集。跨 IMG 和 Map、Etc 等跨目录依赖按目标归属走。不能按文件序号猜画布或全局同名替换"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["083 登录选源","Util/Login282Assets.h、Util/Cms223Data.h","登录五卷整组核对，国服优先，失败再尝试台服，均不可用走恢复界面。进入游戏后各窗各判，部分 HUD 仍依赖完整台服基础包"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["083 场景主题与实际取图","Util/InfoBarStyle.h 的 requested() 固定 Tms282，current() 在资源不可用时回到 Classic","旧 ui.theme 仅保留设置兼容。高版框架内各窗口可加载 CMS 223 资源，不能据此推断有三套可切换皮肤"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["282 归档运行","MapleStory.cpp、Util/Resource/FieldArchive282.h","XY_TMS282_ONLY 构建依赖自己的主题。查场景时留意 Map/Map/MapN。勿把 083 的可选补件逻辑带入该分支"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["Android 登录预览","/sdcard/Android/data/com.maple.msclient/files/，tools/android/Test-AndroidLab.ps1、Start-AndroidCmsLogin.cmd","设备端有最小 Data、CMS223 或 TMS282、themes/*.path、fonts、locale、xy-config.yaml。检查设备路径与包内文件，桌面盘符不能直接用"]],
+["目录","资源根 · 按目录结构再分地区和构建",["适用范围","根目录与配置","选择方法和限制"],["独立 XiaoYe-083","E:/project/XiaoYe-083/client/IO/UITypes/，经典 083 对照基线为 E:/MXD/BeiDou-ClientV17.7/Data（本地 IMG）","查本工程注册表和加载入口。任务提示 UIQuestAlarm 有独立 cpp。与双仓运行目录和验收分开"]],
+["目录","资源根 · G1829 隔离国服 223 后的实际回退",["后备结果","涉及窗口","注意点"],["22 项确认 TMS 282.5","登录表单、底部状态栏、总菜单、左侧通知图标、左侧箭头、拼图盒、拼图收藏、快捷面板、增益收藏夹、道具宝宝、宝宝图标、拼图碎片图标、六转矩阵、技能加点、技能宏、称号与勋章、图腾、宠物拾取排除、装饰、道具栏、本人属性、仓库","保留台服依赖。加载来源一致也需检查状态、原点和操作"]],
+["目录","资源根 · G1829 隔离国服 223 后的实际回退",["后备结果","涉及窗口","注意点"],["3 项回到旧编辑器","技能序列、技能提示栏、链接技能","功能和输入需重新核对"]],
+["目录","资源根 · G1829 隔离国服 223 后的实际回退",["后备结果","涉及窗口","注意点"],["5 项只确认未使用国服","小地图、世界地图、区域图、键盘、快捷格","本轮日志未列出后备版本，不能据此认定来自台服"]],
+["目录","资源根 · G1829 隔离国服 223 后的实际回退",["后备结果","涉及窗口","注意点"],["1 项无来源输出","商店 SHOP","核主窗与购买弹窗各自的依赖"]],
+["目录","资源根 · G1829 隔离国服 223 后的实际回退",["后备结果","涉及窗口","注意点"],["链接技能三态图标 LINKICON","国服可用时 107/111 组完整，隔离后国服三态 0/111","单列统计，未计入上述 31 项。只反映国服图标覆盖"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["登录、标题、公告","UILogo、UILogin、UILoginWait、UILoginNotice","Login.img/Title_new、LoginBack.img、Login282Assets.h","先查登录场景与整组资源，再对输入、等待与返回"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["区服、频道、选角、创角","UIRegion、UIWorldSelect、UIChannel、UICharSelect、UIRaceSelect、UICommonCreation","Login.img/CharSelect、UI/Creation","区服、频道、角色列表和创建各有状态。职业许可仍取 083"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["底栏、血蓝条、经验、总菜单","UIStatusBar、HudAssets223.inl、HudActionCatalog.h","StatusBar3.img/main、UITotalMenu.img","按地区重查 menu/buttonInfo。国服 103 隐私、107 怪怪，台服 103 怪怪"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["键盘、键位、手柄、快捷格","UIKeyConfig、UIJoypad、UIQuickslotConfig、KeyAssets223.inl、QuickslotLayout.inl","StatusBar3.img/KeyConfig、UIQuickSlot.img/quickSlot","图标编号、键码、角色保存的八个触发键分层查。父窗确认与独立保存有区别"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["小地图、世界地图、地理","UIMiniMap、UIWorldMap、MiniMap282.h、WorldMap282.h、MapAssets223.inl","UIMap.img、MapHelper.img、Map/WorldMap/","面板、地图内容、人物点可以分属不同包，国服这组小地图从 UIMap 找"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["地图信息、怪物掉落、搜索","UIMapInfoPanel、UIMapMobPanel、UIMapSearchPanel","UI/MapInfo、UI/MapMobDrops、UI/MapSearch、UI/MapSide","侧窗与主地图分开定位"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["侧栏、任务灯泡、内容快捷、公告","UISideIconBar、UIContentsShortcut、SideNotice282.h","UIWindowBT.img/QuestBulb/BtBulbOpen、ContentsShortcut.img、BasicEff.img/MainNotice","区分通知、活动按钮、任务本体 UIQuestLog"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["本人属性、能力值、AP、小屋","UIStatsInfo、Stats282Window.h、Stats282View.inl、UIMyHome","UICharacterInfo.img/common/main、common/detailStat、local/detail、local/detailStat","另一角色资料先查 UICharInfo。回家和自家管理由当前身份与地图决定"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["聊天、表情、消息","UIChat、UIChatBar、UIChatEmoticon、UIStatusMessenger","ChatBar282.h、locale/","区分输入栏、聊天记录和系统短消息"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["系统设置、分辨率、退出","UIOptionMenu、UIQuit、IO/Window.cpp","UI/SysOpt、tools/sysopt/","选项值、应用、保存和重开后的画面分开核对"]],
+["功能","功能索引 · 登录、底栏、地图与角色",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["NPC 对话、任务、任务提示","UINpcTalk、UIQuestLog、UIMiscShells.h","按 UIQuestAlarm、Quest、Npc 和场景注册查","任务脚本、任务目标、提示浮窗、商店是不同链路"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["背包、道具栏、装饰、搜索","UIItemInventory、ItemInventory282.h、BagGrid282.h","UIInventory.img","紧凑与展开分别查。装饰筛选复用原物品格"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["装备、时装、机器人装备","UIEquipInventory、UIAndroidEquip、Equip282Window.h、EquipDeco282.h","UIEquip.img、UIEquip.img/Deco/AndroidTab/button","机器人杂货店交易进入 UIShop"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["宠物、三宠、药水、例外名单","UIEquipInventory、UIPetEquipPick、PetTab282.h、PetException282.h、PetOptions282.h","UIEquip.img/Equip/PetTab、UIEquip.img/Equip/Exception","出战、穿戴、喂食分别查。坐标图号与业务格位各自映射"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["美容室、外观、称号、伤害皮肤","UIBeautySalon、UIDamageSkinPicker、BeautyRoom223.h、EquipTitle282.h、DecoDamage282.h","UIEquip.img/Deco/BeautyRoom、UIWindow4.img/Equip/titleSkin","称号与伤害皮肤入口分开。预览与实际换装分别验"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["图腾、珠宝、附窗","UITotemEquip、UIAddonEquip、UIEquipInventory","UIEquip.img、附窗布局","珠宝键 5250 不能当成图腾槽。附窗停靠要检查小屏"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["仓库、仓储、批量存取","UIStorage、Trunk282.h、Trunk282Grid.h、TrunkOpen.h","UIInventory.img/Trunk","分开查 NPC 开仓和背包直开，批量操作有会话限制"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["收纳袋、收纳背包、清空取回","UIBagWindow、StorageBag223.h、StorageBag223.inl","UIInventory.img/Bag/New、旧版 Bag.img/Bag","取回当前分类所有页。商店雇佣结算另查 UIStoreBank"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["商店、兑换券、机器人杂货店","UIShop、NpcShop223.inl、ShopPurchase223.h","UINpcShop.img/popup/Buy/mid_buyForMeso、mid_buyForCoin1","区分打开来源、购买和出售。先核可用余额"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["装备强化、咒语痕迹、星力","UIItemInventory → UIEnchantUnified、UIScrollQuality、ScrollQualityState.h","Enchant.img","G1829 背包按钮与强化窗分别查。4001832 走卷轴，4001839 打开星力。强化窗暂用已导入图"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["首领奖励、全部领取","UIItemInventory","UIInventory.img/BossReward","4×8 仅为可见位置。入口待核，地面掉落、通关暂存与结晶另查"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["技能书、SP 加点、宏","UISkillBook","UIWindow2.img/Skill、SkillEx、SkillZero、Skill/macro、UIWindow4.img/Skill/skillPoint","旧 UIWindow.img/Skill 与项目组合窗分开。按职业、子页和实际调用确认"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["链接技能、传授、序列","UISkillBook、SkillBookLinks.inl、SkillBookSequence.inl","UILinkSkill.img/NewLinkSkill、SkillSequence.img/main","编辑交互和施放行为分别验"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["技能收藏、冷却提醒、增益书签","UISkillBook、SkillBookFavorites.inl、SkillBookAlarms.inl、UICooldownList、UIBuffList","UIWindow2.img/CooltimeEndAlarmInventory、StatusBar3.img/BuffSetting/favoriteBuffSetting","冷却提示与 Buff 书签分开查"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["五转、V 矩阵、核心、制作","UIVMatrix、VMatrix223Panel.inl、VMatrix223Inventory.inl、VMatrix223Books.h","VMatrixUI.img/VMatrix、VMatrix_Craft、VMatrix_Mycore","台服是 main 分组面板。国服库存、制作和我的核心各自一套坐标"]],
+["功能","功能索引 · 道具、装备、技能",["中文功能与别名","窗口或调用处","资源或辅助文件","容易走错的地方"],["六转、HEXA 矩阵、属性","UIHexaMatrix","HexaMatrixUI.img","查技能页、属性页及各弹窗，不能从等宽主框推定子页一致"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["仓库单件存取 UIStorage","StorageStorePacket、StorageTakePacket → StorageHandler","StorageHandler","NPC 场景先确认有效会话"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["背包直开仓库 UIItemInventory → UIStorage","trunk_open::request、OpenPacket → TrunkOpenHandler","BagTrunkHandler","OpenPacket 在 Net/Handlers/StorageHandlers.cpp"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["批量仓库 UIStorage","TrunkBatchPacket → TrunkBatchHandler","TrunkBatchHandler","TB01 仅用于背包直开场景"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["收纳取回 UIItemInventory → UIBagWindow","BagWindowPacket::withdraw_all → BagWindowHandler","BagWindowHandler、BagWithdrawAll","G1826 复核当前分类快照"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["雇佣商店取回 UIStoreBank","FredrickGetAllPacket → FredrickHandler、FredrickMessageHandler","FredrickHandler","查寄存物与结算。退出 FredrickExitPacket 不保证独立回包"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["NPC 商店兑换 UIShop","NpcShopActionPacket → ConfirmShopTransactionHandler，开店看 OpenNpcShopHandler","NPCShopHandler","G1828 可用券 4310000"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["机器人商店 UIEquipInventory、UIItemInventory → UIShop","android_shop::request → AndroidShopHandler，交易走 NpcShopActionPacket","AndroidShopHandler、NPCShopHandler","装备入口与交易窗口分开"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["雇佣商人摊位 UIMerchant","HiredMerchantOpenPacket、ShopBuyBundlesPacket → TradeHandler、HiredMerchantSpawnHandler","PlayerInteractionHandler","摆摊、购买与取回分开"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["场景商城 UICashShop","EnterCashShopPacket、CashShopBuyPacket → SetCashShopHandler、CashShopOperationHandler","EnterCashShopHandler、CashOperationHandler","查商城场景切换"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["窗口商城 UIWindowCashShop","CashShopWindowRequestCatalogPacket、CashShopWindowBuyPacket → CashShopWindowSyncHandler","CashShopWindowHandler","查目录同步与购买"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["强化、星力 UIEnchantUnified、UIEnhance","EnhanceActionPacket → EnhanceResultHandler","EnhanceHandler、StarForceHandler.apply","4001839 打开星力，操作 21"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["卷轴品质、咒语痕迹 4001832 UIEnchantUnified、UIScrollQuality","ScrollQualityActionPacket → ScrollQualityListHandler、ScrollQualityResultHandler","ScrollQualityHandler","分清列表与结果"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["传承卷轴 UIItemInventory → UIInheritance","InheritActionPacket → InheritResultHandler","InheritHandler","083 的 2538000 不能代表高版装备继承"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["五转 V 矩阵 UIVMatrix","VCoreActionPacket → VCoreListHandler、VCoreResultHandler","VCoreHandler","核心实例、等级和可用槽分开"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["六转 HEXA UIHexaMatrix","HexaMatrixOperationPacket → HexaMatrixInfoHandler、HexaSkillUpdateHandler、HexaStatUpdateHandler、HexaActivateResultHandler","HexaMatrixHandler","分辨技能、属性、激活结果"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["宠物出战 UIItemInventory","SpawnPetPacket → SpawnPetHandler","SpawnPetHandler","核角色和出战顺序"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["现金宠物食品 524 UIItemInventory::PetFoodPrompt","UseCashItemBasicPacket → CashPetFoodResultHandler","UseCashItemHandler.feedPet","查 524 现金食品，普通 PetFoodPacket 另查"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["轮回石碑 2430023 UIItemInventory、UISkillBook","UseItemPacket、UseSkillPacket → ModifyInventoryHandler、UpdateSkillHandler、ApplyBuffHandler","UseItemHandler、ReincarnationSupport.tryActivateConsume、SpecialMoveHandler、tryHandleSkill","道具使用和新手页技能分查，轮回星火另查"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["怪怪 UIFamiliar","FamiliarActionPacket → FamiliarListHandler、FamiliarResultHandler","FamiliarHandler","先核当前地区总菜单编号"]],
+["双端","双仓 083 · 从窗口查双端处理",["功能与窗口","客户端请求 → 回包处理","服务端处理","判断依据"],["金币市场 UIMesoMarket","MesoMarketActionPacket → MesoMarketBookHandler、MesoMarketOrdersHandler、MesoMarketResultHandler","MesoMarketHandler","盘口、订单、结果分开"]],
+["布局","先判复用范围",["对照层","可以先沿用","必须重查的差异","本机例子"],["同系列小版本","目录别名、功能关键词、类名与候选 IMG","包清单、定义节点、外链、分卷、状态帧、origin 和文字。遇到改版窗口单列差异","台服 282.3 行为资料与 282.5 图集各有用途，本次缺同地区相邻小版本完整逐项比对"]],
+["布局","先判复用范围",["对照层","可以先沿用","必须重查的差异","本机例子"],["不同版本或地区","功能名称、交互目的、查证步骤","包格式与路径、入口编号、主窗和附窗、颜色与透明度、实际操作语义","国服 223 与台服 282.5 的菜单 103 不同义，V 矩阵布局不同，HEXA 技能页图相同"]],
+["布局","先判复用范围",["对照层","可以先沿用","必须重查的差异","本机例子"],["同一版本不同主题","业务对象和服务器权限","窗口布局、字体、控件、高亮、禁用、贴图依赖和回退","083 白头、粉灰页签对照高版键位深底、青灰页签。类名含 282 也可能正在取国服图"]],
+["布局","先判复用范围",["对照层","可以先沿用","必须重查的差异","本机例子"],["同一窗口不同状态","已核实的内容与布局约束","展开与紧凑、本人和他人、职业、语言、分辨率、悬停和按下的偏移","技能普通与特殊职业宽高不同。键位关闭按钮按下多一像素。地图差一像素也会影响贴边"]],
+["布局","画布分卷与窗口差异",["功能与逻辑节点","国服 CMS 223","台服 TMS 282.5","复用边界"],["登录 Login.img、LoginBack.img、customLoginTheme.img","UI 004、005，Etc 005","UI 003、004，Etc 008","两个定义包 UI/UI_000.wz、Etc/Etc_000.wz 加三份图集。整组选择"]],
+["布局","画布分卷与窗口差异",["功能与逻辑节点","国服 CMS 223","台服 TMS 282.5","复用边界"],["装备 UIEquip.img","009","009","主板同尺寸。槽名、药水、装饰子页和按钮逐个核"]],
+["布局","画布分卷与窗口差异",["功能与逻辑节点","国服 CMS 223","台服 TMS 282.5","复用边界"],["背包 UIInventory.img","010","010","紧凑、展开各取页签、原点、格子和底栏。清除搜索按钮有已核实的台服补件"]],
+["布局","画布分卷与窗口差异",["功能与逻辑节点","国服 CMS 223","台服 TMS 282.5","复用边界"],["技能 UIWindow2.img","014，Skill/main 318×361","015，Skill/main 318×361","SkillEx/main 286×413、SkillZero/main 345×417，旧 UIWindow.img/Skill 175×289。项目常规组合窗 548×618，800×600 时为 548×588，不能从单张底图推导当前职业入口"]],
+["布局","画布分卷与窗口差异",["功能与逻辑节点","国服 CMS 223","台服 TMS 282.5","复用边界"],["五转 VMatrixUI.img","025，VMatrix 694×688，六排五列，库存 11，制作和我的核心各 35","028，main 506×719，职业 4、强化 6、通用 21，特殊另列","上下分组与蜂窝拓扑不同，格序、选中框、详情和命中都分开。国服主窗采用 G1796，错源或缺件时可回到 690×570 的 18 格兼容窗"]],
+["布局","画布分卷与窗口差异",["功能与逻辑节点","国服 CMS 223","台服 TMS 282.5","复用边界"],["六转 HexaMatrixUI.img","003，主框 862×624，技能页 506×507","002，同尺寸，另有 10 个顶层分支","技能页导出 PNG 摘要相同，外框部分像素不同。弹窗、原点、文字和外链独立核对"]],
+["布局","画布分卷与窗口差异",["功能与逻辑节点","国服 CMS 223","台服 TMS 282.5","复用边界"],["地图 UIMap.img、WorldMap","UI 010。宽 851、紧凑 669、带侧栏 1033","宽 852、紧凑 670、带侧栏 1034","保留 640×470 区域图。国服另查 Map 006、UI 000 与 002。Map/WorldMap/WorldMap_000.wz 及其 _Canvas/_Canvas_000.wz 的区域、点和遮罩同组"]],
+["布局","画布分卷与窗口差异",["功能与逻辑节点","国服 CMS 223","台服 TMS 282.5","复用边界"],["底栏、键位、快捷格、菜单","StatusBar3.img 006，UIQuickSlot.img 与 UITotalMenu.img 013","总菜单 103 为怪怪","国服 103 为隐私，怪怪用 107。分别查 main/menu/buttonInfo 和 quickMenu/menu"]],
+["布局","画布分卷与窗口差异",["功能与逻辑节点","国服 CMS 223","台服 TMS 282.5","复用边界"],["NPC 商店 UINpcShop.img","013，依赖 UIInventory 和 UIFamiliar 010、UICharacterInfo 009、Quest 006","未列分卷","金币和兑换券弹窗分开核中段、价格、余额文字和禁用按钮"]],
+["配色","配色 · 083 经典四窗",["版本与控件","实测颜色与位置","布局或使用方法"],["083 标题、边框","白头 #FFFFFF (600,160)，黑字 #000000 (465,159)，钢蓝线 #557799 (457,236)","约 21 px 白头，标题靠左，白外缘、阶梯角。208 宽底板两端各保留 6 px"]],
+["配色","配色 · 083 经典四窗",["版本与控件","实测颜色与位置","布局或使用方法"],["083 背包页签","装备选中粉 #DD5577 (273,177)，消耗未选灰 #DDDDDD (295,188)，底线 #AA0000 (290,192)、#CC0000 (290,193)","Item/New/Tab0 灰，Tab1 粉。原片 34×19。扩展时左右各保留 12 列，中间 10 列平铺，避开 x=8、9 的亮边。白字配 1 px 暗影"]],
+["配色","配色 · 083 经典四窗",["版本与控件","实测颜色与位置","布局或使用方法"],["083 属性与数值","粉底 #CC4477 (504,189)、#CC5588 (504,191)，白字 #FFFFFF (470,186)，主属性 #BBCC44 (506,401)，纸面 #DDDDCC (520,240)","区分常规标签、主属性与数值区，保留抖色和细分隔线，长数字留宽度"]],
+["配色","配色 · 083 经典四窗",["版本与控件","实测颜色与位置","布局或使用方法"],["083 按钮","学院蓝 #3388CC (793,177)、#55AADD (793,186)、#66BBEE (793,191)，自动分配 #CCDD33 (577,369)","蓝按钮上深下浅，亮沿独立保留。黄绿强调有对应动作的按钮"]],
+["配色","配色 · 083 经典四窗",["版本与控件","实测颜色与位置","布局或使用方法"],["083 其他原件样本","任务标题 #4488BB，人物标签 #D66293、#5E8FBA，按钮 #BBCC33、#CCDD44","来自既有自绘规范 §11.5 一组原件统计。与上面四窗来源不同，应按具体控件选样"]],
+["配色","配色 · 同一功能跨版本",["地区版本与控件","实测颜色与位置","可以下的结论"],["CMS 223 与 TMS 282.5 后备 · 键盘页签","选中 #36B8D0 (180,80)，未选 #6C7785 (330,80)，白字 #FFFFFF (207,86)","两图三处取样相同。灰色对应未选，不能推定为禁用"]],
+["配色","配色 · 同一功能跨版本",["地区版本与控件","实测颜色与位置","可以下的结论"],["CMS 223 与 TMS 282.5 后备 · 快捷格","键盘背景 #333333 (365,55)，浅面 #EEEEEE (232,110)，说明栏 #C9CED0 (297,350)，弹窗蓝键 #36AFC9 (321,377) 到 #369DBA (321,386)","两图相同采样点可用来检查底板和按钮渐变。弹窗与主窗按钮分组"]],
+["配色","配色 · 同一功能跨版本",["地区版本与控件","实测颜色与位置","可以下的结论"],["CMS 223 与 TMS 282.5 后备 · 标题","国服标题亮黄绿 #E4FF00 (164,42)，后备标题黄色 #FFFF00 (171,44)","标题文字和字形不同，分别取实心字像素。不能从页签同色推导标题也同色"]],
+["配色","配色 · 同一功能跨版本",["地区版本与控件","实测颜色与位置","可以下的结论"],["CMS 223 五转 V 矩阵","槽内 #334444 (76,95)，深底 #223344 (300,320)，格区下方暗底 #222233CC (200,523)","蜂窝槽与纹理叠加。底图常见 #223344EE"]],
+["配色","配色 · 同一功能跨版本",["地区版本与控件","实测颜色与位置","可以下的结论"],["TMS 282.5 五转 V 矩阵","顶部条 #282F36F9 (260,65)，分组标题底 #1E2B35 (53,120)，通用区 #2E3740FA (200,523)","石板灰分组和局部光晕。与国服同坐标不一定对应同一控件"]],
+["配色","配色 · 同一功能跨版本",["地区版本与控件","实测颜色与位置","可以下的结论"],["CMS 223 与 TMS 282.5 六转 HEXA","主框底纹 (260,65) 同为 #222233EE，(200,523) 分别是 #222222EE、#222233EE","同尺寸、局部相似，仍有纹理差异。技能页透明像素的 RGB 不能用作前景配色"]],
+["配色","配色 · 同一功能跨版本",["地区版本与控件","实测颜色与位置","可以下的结论"],["CMS 223 与 TMS 282.5 技能窗","Skill/main 的 (56,158) 分别为 #000000AA、#000000BB，(76,95) 都为 #000000BB","国服黑底有交错透明度。按纯黑填充会丢失原来的层次"]],
+["配色","配色 · 同一功能跨版本",["地区版本与控件","实测颜色与位置","可以下的结论"],["各版禁用、悬停和按下","本表无全套状态色样本","沿同控件 normal、mouseOver、pressed、disabled 或其实际帧名分别取样。未选、灰色、无焦点和不可点击分开验"]],
+["布局","布局 · 登录与选角跨版本",["工程与窗口","坐标与来源","使用限制"],["独立 XiaoYe-083 经典登录","1280×720 原比例，Map/Obj/login.img 木牌左上 (565,271)，表单相对 (58,16)。UI/Login.img/Title 按钮按原点和状态绘制","账号框相对表单 (67,12) 132×15，密码框 (67,40) 120×15，白字。按钮渲染校正量只适用于这份样本"]],
+["布局","布局 · 登录与选角跨版本",["工程与窗口","坐标与来源","使用限制"],["双仓 083 与国服 223 登录","Login.img/Title_new 338×248，用 PosByCenter 与按钮各自 origin，动态文字走 login.form.*","同一资源包也有旧木牌，不能按语言选取。账号输入与实际命中同步检查"]],
+["布局","布局 · 登录与选角跨版本",["工程与窗口","坐标与来源","使用限制"],["双仓 083 与国服 223 选角","1366×768 首脚点 (165,335)，间距 (165,232)，2 排各 6 人。分页条 260×26","台服 282.5 后备每页 8 人。频道为另一套 5 列 6 行布局，按服务端容量分页"]],
+["布局","布局 · 国服 223 在双仓 083 的落点",["功能","位置与尺寸","小屏与交互"],["底栏 StatusBar3.img/main","左下角姓名板偏移 (0,−48)，底部中央血蓝框偏移 (−98,−59)，贴底经验条高 10","原图宽度 1228、1280、1366、1920，按锚点验屏幕边缘"]],
+["布局","布局 · 国服 223 在双仓 083 的落点",["功能","位置与尺寸","小屏与交互"],["总菜单 UITotalMenu.img","原窗 1022×698，首行 (23,82)，步距 140×40，关闭 (982,12)，快捷起点 (277,648)，步距 42","30×30 三态键和 136×40 行分开。小屏保留边缘，按可见列翻页"]],
+["布局","布局 · 国服 223 在双仓 083 的落点",["功能","位置与尺寸","小屏与交互"],["键位 KeyConfig","660×624，内板 (20,100) 620×231，keyPos 加 (0,33)，备用区 (26,375) 步距 36","窄屏少一行。关闭常态与悬停 15×17，按下 15×18，核原点与释放命中"]],
+["布局","布局 · 国服 223 在双仓 083 的落点",["功能","位置与尺寸","小屏与交互"],["快捷格 quickSlot","底板 557×67，选择框 38×38。设置板 246×208，4×2 从 (29,40) 开始，步距 (52,35)，格 32×32","空隙退出录键，展开折叠各验三态，父窗取消不得保存"]],
+["布局","布局 · 国服 223 在双仓 083 的落点",["功能","位置与尺寸","小屏与交互"],["本人属性 UICharacterInfo","主卡 472×230，详情 472×479，拼接重叠 1 行，AP 附窗 152×100","本人主属性底宽 435。小屋键 (341,102) 112×20，未同步、离线等禁用"]],
+["布局","布局 · 国服 223 在双仓 083 的落点",["功能","位置与尺寸","小屏与交互"],["五转 V 矩阵","首格中心 (75,95)，步距 (82,72)，共 30 位。库存首点 (86,583)，步距 52，每页 11","083 前 25 位按实际解锁，26 至 30 固定锁定。800×600 保持宽 694，收起末排，前五排上移 16，库存和操作上移 88。标签可点，格间空隙不响应"]],
+["布局","布局 · 国服 223 在双仓 083 的落点",["功能","位置与尺寸","小屏与交互"],["技能序列 SkillSequence.img/main","行底起点 (24,108)，图标相对 (85,4)，36×36，横距 39，增益下排偏移 40","候选相对底部 (30,90)，每页 17×2，步距 39×41。上下区域滚轮分别处理"]],
+["布局","布局 · 国服 223 在双仓 083 的落点",["功能","位置与尺寸","小屏与交互"],["NPC 金币购买 popup/Buy","五段宽 392，高 159、18、49、116、111。输入 (152,270) 45×13，加减 (207,265)、(231,265) 各 23×23","确定和取消 (111,404)、(199,404) 各 83×26。复查四态和释放位置"]],
+["布局","布局 · 国服 223 在双仓 083 的落点",["功能","位置与尺寸","小屏与交互"],["NPC 兑换券购买 4310000","mid_buyForCoin1 中段 392×156，拼高 493。输入 (131,270)，确定和取消 y=444","余额变化重算上限和按钮状态。金币购买框的坐标不能直接沿用"]],
+["复盘","先确认在做哪一版",["工程或版本","快照或来源","能沿用的内容","需要再核的边界"],["双仓 083","XiaoYe-MS-Client 083 @ 68fc8d8d，XiaoYe-MS-Server 083 @ 84d91492c2","人物、脚本、协议、道具、存档以 083 为准。G1783 已有单版本方案，G1793 起国服 UI 优先","国服 223 提供主要界面参考。台服 282.5 用于已核对的补件和部分整窗。每窗各查加载分支"]],
+["复盘","先确认在做哪一版",["工程或版本","快照或来源","能沿用的内容","需要再核的边界"],["归档 282","同一双仓的 282 分支，客户端 d486984e，服务端 11fa6b2f92","取进图、脚本、地图和窗口对照证据","取证时用 git show，不切正在工作的分支。区分台服 282.3 行为资料和 282.5 本机资源"]],
+["复盘","先确认在做哪一版",["工程或版本","快照或来源","能沿用的内容","需要再核的边界"],["独立 XiaoYe-083","E:/project/XiaoYe-083，main @ ac6543a，另有本地验收记录","单仓 client、server、web、ops。适合借鉴事件、加载、重登测试","有些联调结果来自未提交工作区。双仓 083 和本工程分别验收"]],
+["复盘","先确认在做哪一版",["工程或版本","快照或来源","能沿用的内容","需要再核的边界"],["旧版与对照样本","192、197、265.3、273、标称 280.9","解释同名功能在不同时期的规则和脚本形态","只给明确的问题提供旁证。按地区、构建、数据内容和实际入口标注来源"]],
+["复盘","共同经验",["问题","容易误判的现象","有效做法","交付证据"],["界面代表什么","找到按钮就判定功能已接","从打开条件查到实际处理、失败提示、道具或存档的变化。把只读、可编辑、可执行分开","窗口截图、操作前后数值、服务端结果、重新打开或重登"]],
+["复盘","共同经验",["问题","容易误判的现象","有效做法","交付证据"],["资源能否复用","类名带 282、画布同号、窗口同宽","记录业务版本、运行目录、资源来源、窗口分支、状态和缩放。先比同功能子页再比画布、文字与坐标","同一动作的两版原图、运行图、热点和来源记录"]],
+["复盘","共同经验",["问题","容易误判的现象","有效做法","交付证据"],["道具被误扣","确认框打开期间格子、角色或余额已变","确认时绑定原格与当前对象，提交时重查，服务端按实际可用量结算。失效后刷新，避免另找同号道具","覆盖封印、换格、满包、重复点击、中途关闭、失败不扣、重登一致"]],
+["复盘","共同经验",["问题","容易误判的现象","有效做法","交付证据"],["旧结果污染新状态","旧计时器覆盖续期，换图后旧操作恢复，超时后收到上次结果","区分角色、场景、请求和效果生效期。失活清理，异步完成时再核所属对象。旧协议无法区分的情况单列","复现乱序、超时、重开、续期和并发。无请求编号时避免自动重发交易"]],
+["复盘","共同经验",["问题","容易误判的现象","有效做法","交付证据"],["测到了哪个产物","源码已改、编译成功，实际进程仍跑旧版本","对齐客户端、语言表、服务端、端口、启动参数、产物哈希和账号数据","分列静态检查、自动测试、真实操作、持久化、部署。各项保留独立证据"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1829 咒语痕迹 4001832、星力 4001839","从消耗栏找其他栏材料会误报不足。关窗换装后旧报价可能串入另一个窗口","68fc8d8d、68f9e37fa0 核其他栏有效正格，排除封印、过期等无效材料。复核原装备，同连接两入口共用一笔在途操作。星力按金币另算。旧实现 7 项中 6 项失败，修复后七组共 74 项通过（强化 10 项）","13 档布局和回包模拟通过。旧报文缺装备实例与票号，仍需实测在途同格替换、断线恢复、属性重登。强化窗用已导入 Enchant.img"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1828 NPC 商店兑换券 4310000","总数含封印券会高估购买上限。旧逻辑还可能卖出封印物","客户端 d627f9bf 和服务端 89b104c6b8 同查可用余额，26 张、单价 3，最多 8 份余 2。六组 Java 回归共 64 项（含轮回 7 项），另有 13 档布局记录","真实交易、扣券后重登。8 秒等待超时不等于交易失败，旧回执无请求号"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1827 轮回石碑 2430023","可能重复扣除、技能重复列出、旧计时器清除续期","46105c66、fc4d564e35 只扣原格一件，技能只列新手页，按本次生效记录处理到期。7 项模拟测试","真实过期、换图、重登。台服 282.3 样本为装备 1202193、技能 80011261、按穿戴最高星分 1 至 30 档，不能直接套入 083 限时石碑"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1826 收纳清空","“清空”容易误作丢弃、只取当前页或清掉所有分类","d0534fd6、43acb2a6d8 按当前分类全页快照确认取回，过期快照拒绝。收纳 15+10 项通过","测试用数据库替身。补真实满包和重登。缺 282 资源时曾有一次小地图切换前后状态栏像素差异，复跑通过，原因未定"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1825 现金宠物食品 524","确认后宠物顺序变化、原格失效或扣饱食计时覆盖喂食","f0b0dfa8、b4f7dc207a、b188c3c704 绑定角色、原格和三宠顺序，繁忙时计时重试。旧版 9 项中失败 5 项，后续食品 13 项和生命周期 15 项通过","在途同格同号替换缺实例标识。真实并发、扣物和重登未验。自动喂食另计"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1823 装饰背包","新页签容易被当作第六个存储区","从装备栏只读筛选现金装备，跨页搜索保留分类与格位，装饰页禁止仓库和收纳存取","检查空态、紧凑与展开、搜索跳转、变更后选中对象"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1810 技能序列","组合技能显示成功容易被计作实际施放","分开检查编辑、保存与战斗执行。分别处理图标位置、候选范围、冷却与状态","编辑证据只支持编辑。执行仍需真实战斗和服务端反馈"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1805 三宠","资源图号与穿戴位置长得像同一套编号","区分宠物页图号 121、123、125 与业务槽 121、131、139。衣装显示键另有 114、122、124","逐宠测试交换、收回、重新出战与换页，图号不能直接作为穿戴参数"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1796 V 矩阵与 G1789 HEXA","界面格数、已开放槽、保存上限和技能等级被混用","国服 V 主图 30 个位置，083 允许 25 个，末 5 锁定。HEXA 读实际等级和服务端更新","800×600 收起末排五个锁槽，需复核命中偏移。制作、分解、升级、附窗按各自能力验收"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1800 Android","模拟器能到登录界面就被当成手游可玩","x86_64 模拟器单独记录国服登录预览、空输入框往返和连接。设备上的路径与桌面分开核","实号登录、进图、软键盘、多指触控、真机性能及其他架构仍需各自证据"]],
+["复盘","双仓 083 · 近期易出错的操作",["轮次与功能","具体问题","处理思路与证据","仍需验证"],["G1779 至 G1782 启动与后台","JDK 22 的 Truffle 异常、旧端口进程和启动参数不一致会混在一起","以 JDK 21 隔离启动，空库 206 项迁移。打包保留参数名后启动器业务码 40000 → 20000。旧站 35 条路由映射与若依 42 项菜单分验","启动、迁移、登录、后台逐页操作分开验。避免因新入口可达而删除仍被调用的旧接口"]],
+["复盘","跨版本 · 业务规则与脚本",["版本与功能","对照发现","可复用思路","证据范围"],["192、197、282 铁砧","192 消耗外观装备和铁砧，保留功能装备。282 仅耗工具。197 只旁证 5062400 和 5062402","先列每格在成功与取消后的数量、实例和外观，再定目标版本规则","双仓总控《282移植与并行验收》"]],
+["复盘","跨版本 · 业务规则与脚本",["版本与功能","对照发现","可复用思路","证据范围"],["083、192、282.5 橘子宝宝","2440000 在 083 旧用途有冲突，192 对应 lifeId 1000，282.5 样本有禁用信息","联查道具用途、活动开关和生命数据。当前入口限信息展示","《快捷面板业务核对》，奖励和养成需另证"]],
+["复盘","跨版本 · 业务规则与脚本",["版本与功能","对照发现","可复用思路","证据范围"],["265.3、标称 280.9 脚本","218 个候选里 265.3 对到 107 个非空文件。标称 280.9 样本只对到一个仅注释文件","先核内容和宿主接口，再谈复用率。文件存在只能列作线索","282 分支《282窗口盘点》下两份比对 README"]],
+["复盘","跨版本 · 业务规则与脚本",["版本与功能","对照发现","可复用思路","证据范围"],["282 归档 G1769","218 项中 176 适配、2 原生、32 待定、8 不适用。176 内又有 6 只读可试、99 需联测、61 缺宿主、10 缺依据","把脚本来源、运行能力、入口可达和业务完成拆列","282 分支《282业务脚本开发》"]],
+["复盘","跨版本 · 业务规则与脚本",["版本与功能","对照发现","可复用思路","证据范围"],["282 归档进图","一频道建角，技能 1000 从 0/3 到 1/3，SP 从 6 到 5，二频道重登保留","跨频道复查持久化，替换账号和角色再测隔离","《282启动与进图验收》。两段帮助对话只经隔离测试入口触发"]],
+["复盘","跨版本 · 业务规则与脚本",["版本与功能","对照发现","可复用思路","证据范围"],["273、282、083 首领奖励","台服 273 脚本筛入 282，随包配置默认关闭额外通关奖励。开启且有效时先直发，失败行才待领。083 掉落与活动另核","区分掉落、领取与结算。国服 4×8 的显示网格无法推出保存上限","《083单版本功能移植方案》G1823、G1824、G1828、G1829。国服列表来源未证，本轮未启用"]],
+["复盘","独立 XiaoYe-083 · 进图与生命周期",["主题","问题","处理经验","验收边界"],["首图加载","进图集中加载可能拖住连接","首屏优先，地图资源按需取。分别测首次进入、空闲、切换地图与再次进入","本地进图和空闲观察只覆盖记录中的环境"]],
+["复盘","独立 XiaoYe-083 · 进图与生命周期",["主题","问题","处理经验","验收边界"],["普通复活","ESC、点击、HP 与场景更新先后顺序影响弹窗","验证按 ESC 发出 0 次请求、单击发出 1 次请求，结合 HP、场景两个结果收尾，换图清掉旧事件","单测迟到事件，特殊复活与普通流程分验"]],
+["复盘","独立 XiaoYe-083 · 进图与生命周期",["主题","问题","处理经验","验收边界"],["任务存档","客户端提示完成时，重登可能仍有旧状态","1035 检查掉落与奖励，1036 检查重入 50000 后的状态","两组账号和构建不同，不能串成一次连续通关"]],
+["复盘","独立 XiaoYe-083 · 进图与生命周期",["主题","问题","处理经验","验收边界"],["v4 界面","单个登录页接近完成，后续页面仍缺项","登录 13/13、选区 3/6、选角 2/7、进图 7/14，逐页保留分母","本地静态清单。联动、画面与落库另测"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAddonEquip","附加装备",["IO/UITypes/UIAddonEquip.cpp","IO/UITypes/UIAddonEquip.h"],["ADDONEQUIP"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAdmin","管理",["IO/UITypes/UIAdmin.cpp","IO/UITypes/UIAdmin.h"],["ADMIN"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAlliance","联盟",["IO/UITypes/UIAlliance.cpp","IO/UITypes/UIAlliance.h"],["ALLIANCE","Basic.img","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAllianceGrade","联盟等级",["IO/UITypes/UIAllianceGrade.cpp","IO/UITypes/UIAllianceGrade.h"],["ALLIANCE_GRADE","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAndroidEquip","机器人装备",["IO/UITypes/UIAndroidEquip.cpp","IO/UITypes/UIAndroidEquip.h"],["ANDROIDEQUIP"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAnvilDialog","铁砧",["IO/UITypes/UIAnvilDialog.cpp","IO/UITypes/UIAnvilDialog.h"],["ANVILDIALOG","Synthesizing.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAriantMatch","阿里安特竞技",["IO/UITypes/UIAriantMatch.cpp","IO/UITypes/UIAriantMatch.h"],["ARIANTMATCH"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAuction","拍卖行",["IO/UITypes/UIAuction.cpp","IO/UITypes/UIAuction.h"],["AUCTION","UIAuction.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIBagWindow","收纳背包",["IO/UITypes/UIBagWindow.cpp","IO/UITypes/UIBagWindow.h"],["BAGWINDOW","Bag.img","Basic.img","StorageBag223.inl","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIBattleStats","战斗统计",["IO/UITypes/UIBattleStats.cpp","IO/UITypes/UIBattleStats.h"],["BATTLESTATS","UIWindow4.img","UIWindow4_battlestats.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIBeautySalon","美容室",["IO/UITypes/UIBeautySalon.cpp","IO/UITypes/UIBeautySalon.h"],["BEAUTYSALON","Eqp.img","RoyalSalon.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIBossHP","首领血条",["IO/UITypes/UIBossHP.cpp","IO/UITypes/UIBossHP.h"],["BOSSHP","Mob.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIBreakthroughStone","突破石",["IO/UITypes/UIBreakthroughStone.cpp","IO/UITypes/UIBreakthroughStone.h"],["BREAKTHROUGHSTONE","UIWindowCN.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIBuffList","增益列表",["IO/UITypes/UIBuffList.cpp","IO/UITypes/UIBuffList.h"],["BUFFLIST","MobSkill.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICashBuyConfirm","商城购买确认",["IO/UITypes/UICashBuyConfirm.cpp","IO/UITypes/UICashBuyConfirm.h"],["Basic.img","CashShop.img","NOTICE"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICashGachapon","商城抽奖",["IO/UITypes/UICashGachapon.cpp","IO/UITypes/UICashGachapon.h"],["CASHGACHAPON"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICashShop","现金商城",["IO/UITypes/UICashShop.cpp","IO/UITypes/UICashShop.h"],["CASHSHOP","CashShop.img","MapleEzorsiaV2wzfiles.img","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIChannel","频道",["IO/UITypes/UIChannel.cpp","IO/UITypes/UIChannel.h"],["CHANNEL"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICharInfo","角色资料/个人情报",["IO/UITypes/UICharInfo.cpp","IO/UITypes/UICharInfo.h"],["0238.img","Basic.img","CHARINFO","Commodity.img","QuestInfo.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICharSelect","选角",["IO/UITypes/UICharSelect.cpp","IO/UITypes/UICharSelect.h"],["CHARSELECT","Login.img","StatusBar.img","UI_login.img","login.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIChat","聊天",["IO/UITypes/UIChat.cpp","IO/UITypes/UIChat.h"],["CHAT","CHATRANK","UIRank"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIChatBar","聊天栏",["IO/UITypes/UIChatBar.cpp","IO/UITypes/UIChatBar.h"],["Basic.img","CHATBAR","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIChatEmoticon","聊天表情",["IO/UITypes/UIChatEmoticon.cpp","IO/UITypes/UIChatEmoticon.h"],["Basic.img","CHATEMOTICON","ChatEmoticon.img","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIClientInfo","客户端信息",["IO/UITypes/UIClientInfo.cpp","IO/UITypes/UIClientInfo.h"],["CLIENTINFO"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIClock","时钟",["IO/UITypes/UIClock.cpp","IO/UITypes/UIClock.h"],["CLOCK","DeathCount.img","etc.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIColorPrism","染色棱镜",["IO/UITypes/UIColorPrism.cpp","IO/UITypes/UIColorPrism.h"],["0301.img","0501.img","Basic.img","COLORPRISM","ColorPrism.img","ItemEff.img","UIWindow.img","swordOL.img","swordOS.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICombatAssist","战斗辅助",["IO/UITypes/UICombatAssist.cpp","IO/UITypes/UICombatAssist.h"],["Basic.img","COMBATASSIST","UICombatAssist282.inl"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIComboCounter","连击",["IO/UITypes/UIComboCounter.cpp","IO/UITypes/UIComboCounter.h"],["COMBOCOUNTER"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICommonCreation","创角",["IO/UITypes/UICommonCreation.cpp","IO/UITypes/UICommonCreation.h"],["CLASSCREATION","Login.img","MakeCharInfo.img","MakeCharInfo192.img","login.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIContentsShortcut","内容快捷",["IO/UITypes/UIContentsShortcut.cpp","IO/UITypes/UIContentsShortcut.h"],["CONTENTSSHORTCUT","CollectionPanel282.inl"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICooldownList","冷却列表",["IO/UITypes/UICooldownList.cpp","IO/UITypes/UICooldownList.h"],["COOLDOWNLIST"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIDailyCheckin","每日签到",["IO/UITypes/UIDailyCheckin.cpp","IO/UITypes/UIDailyCheckin.h"],["DAILYCHECKIN"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIDailyGift","每日礼物",["IO/UITypes/UIDailyGift.cpp","IO/UITypes/UIDailyGift.h"],["DAILYGIFT","DailyGiftStage.img","UIWindow.img","UIWindow2.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIDamageRank","伤害排行",["IO/UITypes/UIDamageRank.cpp","IO/UITypes/UIDamageRank.h"],["Basic.img","DAMAGERANK","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIDamageSkinPicker","伤害皮肤",["IO/UITypes/UIDamageSkinPicker.cpp","IO/UITypes/UIDamageSkinPicker.h"],["DAMAGESKINPICKER","DamageSkin.img","DamageSkinUI.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIDeathNotice","死亡复活",["IO/UITypes/UIDeathNotice.cpp","IO/UITypes/UIDeathNotice.h"],["Basic.img","DEATHNOTICE","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIDelivery","快递",["IO/UITypes/UIDelivery.cpp","IO/UITypes/UIDelivery.h"],["DELIVERY"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIElementRevolver","元素",["IO/UITypes/UIElementRevolver.cpp","IO/UITypes/UIElementRevolver.h"],["ELEMENTREVOLVER"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIEnchantUnified","统一强化",["IO/UITypes/UIEnchantUnified.cpp","IO/UITypes/UIEnchantUnified.h"],["Basic.img","CharacterEff.img","ENCHANTUNIFIED","Enchant.img","Magnifier.img","UIWindow2Enh.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIEnergyBar","能量条",["IO/UITypes/UIEnergyBar.cpp","IO/UITypes/UIEnergyBar.h"],["ENERGYBAR"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIEnhance","强化",["IO/UITypes/UIEnhance.cpp","IO/UITypes/UIEnhance.h"],["ENHANCE"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIEquipInventory","装备栏",["IO/UITypes/UIEquipInventory.cpp","IO/UITypes/UIEquipInventory.h"],["Basic.img","EQUIPINVENTORY","UIWindow2.img","UIWindow4.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIEvent","活动",["IO/UITypes/UIEvent.cpp","IO/UITypes/UIEvent.h"],["EVENT"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIFamiliar","怪怪",["IO/UITypes/UIFamiliar.cpp","IO/UITypes/UIFamiliar.h"],["FAMILIAR","UIFamiliar.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIFamily","家族",["IO/UITypes/UIFamily.cpp","IO/UITypes/UIFamily.h"],["FAMILY"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIFamilyTree","家族树",["IO/UITypes/UIFamilyTree.cpp","IO/UITypes/UIFamilyTree.h"],["FAMILYTREE"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIForce","力量",["IO/UITypes/UIForce.cpp","IO/UITypes/UIForce.h"],["Basic.img","Eqp.img","FORCE","UIArcaneForce.img","UIAuthenticForce.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIGMCommandList","管理员命令",["IO/UITypes/UIGMCommandList.cpp","IO/UITypes/UIGMCommandList.h"],["GM_COMMANDLIST"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIGameHelper","游戏助手",["IO/UITypes/UIGameHelper.cpp","IO/UITypes/UIGameHelper.h"],["0900.img","132.img","CashShop.img","Consume.img","Eqp.img","Etc.img","GAMEHELPER","GameHelperFashion.img","GameHelperPortraits.img","GameHelperQuests.img","Ins.img","MainNotice.img","MonsterBook.img","UIWindow.img","Util.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIGender","性别",["IO/UITypes/UIGender.cpp","IO/UITypes/UIGender.h"],["GENDER","Login.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIGuild","公会",["IO/UITypes/UIGuild.cpp","IO/UITypes/UIGuild.h"],["GUILD","GuildUI.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIGuildBBS","公会公告板",["IO/UITypes/UIGuildBBS.cpp","IO/UITypes/UIGuildBBS.h"],["GUILDBBS","GuildBBS.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIGuildBoss","公会首领",["IO/UITypes/UIGuildBoss.cpp","IO/UITypes/UIGuildBoss.h"],["GUILDBOSS"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIGuildSkill","公会技能",["IO/UITypes/UIGuildSkill.cpp","IO/UITypes/UIGuildSkill.h"],["Basic.img","GUILDSKILL","GuildUI.img","GuildUI2.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIHexaMatrix","六转矩阵",["IO/UITypes/UIHexaMatrix.cpp","IO/UITypes/UIHexaMatrix.h"],["HEXAMATRIX"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIInheritance","传承",["IO/UITypes/UIInheritance.cpp","IO/UITypes/UIInheritance.h"],["INHERITANCE"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIItemInventory","背包/道具栏",["IO/UITypes/UIItemInventory.cpp","IO/UITypes/UIItemInventory.h"],["Bag.img","Basic.img","ITEMINVENTORY"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIJoypad","手柄",["IO/UITypes/UIJoypad.cpp","IO/UITypes/UIJoypad.h"],["Basic.img","JOYPAD"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIKeyConfig","键位/键盘",["IO/UITypes/UIKeyConfig.cpp","IO/UITypes/UIKeyConfig.h"],["Basic.img","KEYCONFIG","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UILogin","登录",["IO/UITypes/UILogin.cpp","IO/UITypes/UILogin.h"],["LOGIN","Login.img","UI_login.img","login.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UILoginNotice","登录公告",["IO/UITypes/UILoginNotice.cpp","IO/UITypes/UILoginNotice.h"],["LOGINNOTICE","LOGINNOTICE_CONFIRM","Login.img","UIClassConfirm","UIKeyConfirm","UIKeySelect","UIQuitConfirm"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UILoginWait","登录等待",["IO/UITypes/UILoginWait.cpp","IO/UITypes/UILoginWait.h"],["LOGINWAIT","Login.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UILogo","开场标志",["IO/UITypes/UILogo.cpp","IO/UITypes/UILogo.h"],["Logo.img","START"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMTS","交易系统",["IO/UITypes/UIMTS.cpp","IO/UITypes/UIMTS.h"],["MTS"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMaker","制作",["IO/UITypes/UIMaker.cpp","IO/UITypes/UIMaker.h"],["MAKER","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMapInfoPanel","地图信息",["IO/UITypes/UIMapInfoPanel.cpp","IO/UITypes/UIMapInfoPanel.h"],["Basic.img","MonsterBook.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMapMobPanel","地图怪物掉落",["IO/UITypes/UIMapMobPanel.cpp","IO/UITypes/UIMapMobPanel.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMapSearchPanel","地图搜索",["IO/UITypes/UIMapSearchPanel.cpp","IO/UITypes/UIMapSearchPanel.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMapleTV","电视",["IO/UITypes/UIMapleTV.cpp","IO/UITypes/UIMapleTV.h"],["ADMINCLAIM","CLASSMATCH","MAPLETV","UIAdminClaim","UIClassMatch"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMedal","勋章",["IO/UITypes/UIMedal.cpp","IO/UITypes/UIMedal.h"],["Eqp.img","MEDAL","QuestInfo.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMegaphone","喇叭",["IO/UITypes/UIMegaphone.cpp","IO/UITypes/UIMegaphone.h"],["0539.img","ARTMEGAPHONE","AVATARMEGABANNER","AVATARMEGAPHONE","UIArtMegaphone","UIAvatarMegaBanner","UIAvatarMegaphone"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMemo","便笺",["IO/UITypes/UIMemo.cpp","IO/UITypes/UIMemo.h"],["MEMO"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMerchant","商人摊位",["IO/UITypes/UIMerchant.cpp","IO/UITypes/UIMerchant.h"],["MERCHANT"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMesoMarket","金币市场",["IO/UITypes/UIMesoMarket.cpp","IO/UITypes/UIMesoMarket.h"],["MESOMARKET","UIMesoMarket.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMessenger","聊天信使",["IO/UITypes/UIMessenger.cpp","IO/UITypes/UIMessenger.h"],["Basic.img","MESSENGER"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMiniMap","小地图",["IO/UITypes/UIMiniMap.cpp","IO/UITypes/UIMiniMap.h"],["Basic.img","MINIMAP","Map.img","MapHelper.img","UIMiniMap282.inl","UIWindow.img","UIWindow2.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMinigame","小游戏",["IO/UITypes/UIMinigame.cpp","IO/UITypes/UIMinigame.h"],["Basic.img","MINIGAME","MINIGAMETABLE","UIMinigameTable"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMiscShells","杂项窗口/任务提示/举报/改名/转服/宏",["IO/UITypes/UIMiscShells.cpp","IO/UITypes/UIMiscShells.h"],["ARANSKILLGUIDE","ASKPET","BETAEDITION","BOOKUI","Basic.img","CANCELREQUESTS","CASHCANAME","CASHCATRANSFER","CASHTRADINGROOM","CHARACTERCLONE","CLAIM","CONTEXTMENU","COUNSEL","COUPON","CREATECYGNUS","DIMENSIONALMIRROR","ENCHANTSKILL","ENTRUSTEDSHOP","EVENTWINDOW","EXCEPTIONITEMSEARCH","FADEYESNO","FLOATNOTICE","GAMEMENU","GMBOARD","GROUPDLG","Game.img","INCUBATOR","INITIALQUIZ","ITEMMEGAPHONE","ITEMMOVE","ITEMPROTECTOR","ITEMSEARCH","KARMASCISSORS","MACROSKILL","MACROUI","MAPLEEVENT","MATEMESSAGE","MEGAPHONEBASIC","MEMBERSHOP","MOBGAGE","MONSTERKILLING","MULTILINE","MURUENGRAID","MiniGame.img","PERSONALSHOP","QUESTALARM","QUESTICON","RADIO","RANKINGUI","RESETUI","SHORTCUTUI","SKILLEX","SKILLMACROEX","SKILLUP","SLIDEMENU","SPEEDQUIZ","StatusBar3.img","TELEPORTUI","TRADINGROOM","TRANSFORMUI","UIAranSkillGuide","UIAskPet","UIBetaEdition","UIBook","UICancelRequests","UICashNameChange","UICashTradingRoom","UICashTransferWorld","UICharacterClone","UIClaim","UIContextMenu","UICounsel","UICoupon","UICreateCygnus","UIDimensionalMirror","UIEnchantSkill","UIEntrustedShop","UIEventWindow","UIExceptionItemSearch","UIFadeYesNo","UIFloatNotice","UIGMBoard","UIGameMenu","UIGroupDlg","UIIncubator","UIInitialQuiz","UIItemMegaphone","UIItemMove","UIItemProtector","UIItemSearch","UIKarmaScissors","UIMacro","UIMacroSkill","UIMapleEvent","UIMateMessage","UIMegaphoneBasic","UIMemberShop","UIMobGage","UIMonsterKilling","UIMultiLine","UIMuruengRaid","UIPersonalShop","UIQuestAlarm","UIQuestIcon","UIRadio","UIRanking","UIReport","UIReset","UIShortCut","UISkillEx","UISkillMacroEx","UISkillUp","UISlideMenu","UISpeedQuiz","UITeleport","UITradingRoom","UITransform","UIUtilDlgEx","UIUtilDlgExAvatar","UIUtilDlgExMultiPet","UIUtilDlgExPet","UIWhisperTargetDlg","UIWindow.img","UTILDLGEX","UTILDLGEX_AVATAR","UTILDLGEX_MULTIPET","UTILDLGEX_PET","WHISPERTARGET"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMonsterBook","怪物手册",["IO/UITypes/UIMonsterBook.cpp","IO/UITypes/UIMonsterBook.h"],["0238.img","MONSTERBOOK","Mob.img","MonsterBook.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMonsterCarnival","怪物嘉年华",["IO/UITypes/UIMonsterCarnival.cpp","IO/UITypes/UIMonsterCarnival.h"],["MCGuardian.img","MCSkill.img","MONSTERCARNIVAL","Mob.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMyHome","我的小屋",["IO/UITypes/UIMyHome.cpp","IO/UITypes/UIMyHome.h"],["MYHOME"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMysticBadge","徽章",["IO/UITypes/UIMysticBadge.cpp","IO/UITypes/UIMysticBadge.h"],["MYSTICBADGE","UIArcaneForce.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UINewYearsCard","贺年卡",["IO/UITypes/UINewYearsCard.cpp","IO/UITypes/UINewYearsCard.h"],["NEWYEARSCARD"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UINotice","提示",["IO/UITypes/UINotice.cpp","IO/UITypes/UINotice.h"],["Basic.img","NOTICE","NOTICE_OK","UIEnterNumber","UIEnterString","UIOk","UIYesNo"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UINpcTalk","NPC对话",["IO/UITypes/UINpcTalk.cpp","IO/UITypes/UINpcTalk.h"],["0000000.img","Basic.img","Mob.img","NPCTALK","Npc.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIOptionMenu","设置选项",["IO/UITypes/UIOptionMenu.cpp","IO/UITypes/UIOptionMenu.h"],["Basic.img","GAMEOPT","OPTIONMENU","SYSOPT","StatusBar3.img","UIGameOpt","UISysOpt"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIPartyRace","组队竞赛",["IO/UITypes/UIPartyRace.cpp","IO/UITypes/UIPartyRace.h"],["PARTYRACE"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIPartySearch","组队搜索",["IO/UITypes/UIPartySearch.cpp","IO/UITypes/UIPartySearch.h"],["Basic.img","PARTYSEARCH"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIPetEquipPick","宠物装备选择",["IO/UITypes/UIPetEquipPick.cpp","IO/UITypes/UIPetEquipPick.h"],["Basic.img","PETEQUIPPICK","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIPlant","植物",["IO/UITypes/UIPlant.cpp","IO/UITypes/UIPlant.h"],["PLANT","RAISE","UIRaise"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIPotionJar","药水罐",["IO/UITypes/UIPotionJar.cpp","IO/UITypes/UIPotionJar.h"],["POTIONJAR","PotionJar.img","药剂罐.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIQuestLog","任务日志",["IO/UITypes/UIQuestLog.cpp","IO/UITypes/UIQuestLog.h"],["Basic.img","Check.img","Npc.img","NpcLocation.img","QUESTLOG","QuestCategory.img","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIQuickslotConfig","快捷格设置",["IO/UITypes/UIQuickslotConfig.cpp","IO/UITypes/UIQuickslotConfig.h"],["Basic.img","QUICKSLOTCONFIG","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIQuit","退出",["IO/UITypes/UIQuit.cpp","IO/UITypes/UIQuit.h"],["QUIT","UIWindow6.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIRaceSelect","职业选择",["IO/UITypes/UIRaceSelect.cpp","IO/UITypes/UIRaceSelect.h"],["501.img","530.img","531.img","532.img","ForbiddenName.img","Login.img","RACESELECT"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIRecommendWorld","推荐区服",["IO/UITypes/UIRecommendWorld.cpp","IO/UITypes/UIRecommendWorld.h"],["Login.img","RECOMMENDWORLD"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIRegion","地区",["IO/UITypes/UIRegion.cpp","IO/UITypes/UIRegion.h"],["Gateway.img","Login.img","REGION"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIRemoteGachapon","远程抽奖",["IO/UITypes/UIRemoteGachapon.cpp","IO/UITypes/UIRemoteGachapon.h"],["REMOTEGACHAPON"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIRpsGame","猜拳",["IO/UITypes/UIRpsGame.cpp","IO/UITypes/UIRpsGame.h"],["RPSGAME"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIScrollQuality","卷轴品质",["IO/UITypes/UIScrollQuality.cpp","IO/UITypes/UIScrollQuality.h"],["SCROLLQUALITY","UIWindow2.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIShop","NPC商店",["IO/UITypes/UIShop.cpp","IO/UITypes/UIShop.h"],["Basic.img","NpcShop223.inl","SHOP","UIShopQuantity"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UISideIconBar","侧栏图标",["IO/UITypes/UISideIconBar.cpp","IO/UITypes/UISideIconBar.h"],["SIDEICONBAR"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UISkillBook","技能书",["IO/UITypes/UISkillBook.cpp","IO/UITypes/UISkillBook.h"],["SKILLBOOK","SkillBookAlarms.inl","SkillBookFavorites.inl","SkillBookLinks.inl","SkillBookSequence.inl"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UISoftKey","软键盘",["IO/UITypes/UISoftKey.cpp","IO/UITypes/UISoftKey.h"],["SOFTKEYBOARD","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UISpecial","特殊",["IO/UITypes/UISpecial.cpp","IO/UITypes/UISpecial.h"],["SPECIALUI","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStatsInfo","角色属性/能力值",["IO/UITypes/UIStatsInfo.cpp","IO/UITypes/UIStatsInfo.h"],["Basic.img","STATSINFO","Stats282View.inl"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStatusBar","底栏/总菜单",["IO/UITypes/UIStatusBar.cpp","IO/UITypes/UIStatusBar.h"],["Basic.img","HudAssets223.inl","KeyAssets223.inl","MapAssets223.inl","QuickslotLayout.inl","STATUSBAR","StatusBar.img","UIWindow.img","UIWindow2.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStatusMessenger","状态消息",["IO/UITypes/UIStatusMessenger.cpp","IO/UITypes/UIStatusMessenger.h"],["STATUSMESSENGER"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStorage","仓库",["IO/UITypes/UIStorage.cpp","IO/UITypes/UIStorage.h"],["STORAGE","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStoreBank","雇佣商店取回",["IO/UITypes/UIStoreBank.cpp","IO/UITypes/UIStoreBank.h"],["STOREBANK"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UITemporaryStatView","临时状态",["IO/UITypes/UITemporaryStatView.cpp","IO/UITypes/UITemporaryStatView.h"],["TEMPORARYSTATVIEW"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UITermsOfService","服务条款",["IO/UITypes/UITermsOfService.cpp","IO/UITypes/UITermsOfService.h"],["Login.img","TOS","TrialEULA.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UITotemEquip","图腾",["IO/UITypes/UITotemEquip.cpp","IO/UITypes/UITotemEquip.h"],["TOTEMEQUIP"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UITrade","交易",["IO/UITypes/UITrade.cpp","IO/UITypes/UITrade.h"],["Basic.img","TRADE"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UITreasureBox","宝箱",["IO/UITypes/UITreasureBox.cpp","IO/UITypes/UITreasureBox.h"],["TREASUREBOX"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIUserList","名单/好友",["IO/UITypes/UIUserList.cpp","IO/UITypes/UIUserList.h"],["Basic.img","USERLIST"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIVMatrix","五转V矩阵",["IO/UITypes/UIVMatrix.cpp","IO/UITypes/UIVMatrix.h"],["VMATRIX","VMatrix223Inventory.inl","VMatrix223Panel.inl","VMatrixUI.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIVegaSpell","卷轴魔法",["IO/UITypes/UIVegaSpell.cpp","IO/UITypes/UIVegaSpell.h"],["VEGASPELL"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIViciousHammer","锤子",["IO/UITypes/UIViciousHammer.cpp","IO/UITypes/UIViciousHammer.h"],["VICIOUSHAMMER"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIViewAllChar","全部角色",["IO/UITypes/UIViewAllChar.cpp","IO/UITypes/UIViewAllChar.h"],["Login.img","VIEWALLCHAR"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIWedding","婚礼",["IO/UITypes/UIWedding.cpp","IO/UITypes/UIWedding.h"],["WEDDING"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIWindowCashShop","窗口商城",["IO/UITypes/UIWindowCashShop.cpp","IO/UITypes/UIWindowCashShop.h"],["Basic.img","CashShop.img","UIWindow.img","WINDOWCASHSHOP"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIWitchForest","魔女森林",["IO/UITypes/UIWitchForest.cpp","IO/UITypes/UIWitchForest.h"],["UIWindowCN.img","WITCHFOREST"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIWorldMap","世界地图",["IO/UITypes/UIWorldMap.cpp","IO/UITypes/UIWorldMap.h"],["Basic.img","MapHelper.img","UIWindow.img","UIWorldMap282.inl","WORLDMAP","WorldMap.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIWorldSelect","选区/世界",["IO/UITypes/UIWorldSelect.cpp","IO/UITypes/UIWorldSelect.h"],["Gateway.img","Login.img","WORLDSELECT"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ActionKeySkin","键位",["IO/UITypes/ActionKeySkin.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","AndroidShop","商店",["IO/UITypes/AndroidShop.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","BagGrid282","背包",["IO/UITypes/BagGrid282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","BeautyRoom223","",["IO/UITypes/BeautyRoom223.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","BossBarLayers","首领",["IO/UITypes/BossBarLayers.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","BossGaugeRules","首领",["IO/UITypes/BossGaugeRules.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","BossPageLayout","首领",["IO/UITypes/BossPageLayout.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","BossWheelLayout","首领",["IO/UITypes/BossWheelLayout.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","BuffFavoriteArt","增益",["IO/UITypes/BuffFavoriteArt.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","BuffLayoutInputs","增益",["IO/UITypes/BuffLayoutInputs.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","CashShopLayout","商店",["IO/UITypes/CashShopLayout.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ChatBar282","",["IO/UITypes/ChatBar282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ClassicMenuIcons","",["IO/UITypes/ClassicMenuIcons.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ClassicRaceArt","",["IO/UITypes/ClassicRaceArt.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ClassicRacePages","",["IO/UITypes/ClassicRacePages.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","CmsUiFrames","",["IO/UITypes/CmsUiFrames.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","CollectionPanel282","",["IO/UITypes/CollectionPanel282.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","CombatAssist282","",["IO/UITypes/CombatAssist282.h"],["Basic.img","BattleSimulation.img","BattleSimulationReplay.img","StatusBar3.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ControlTabs","",["IO/UITypes/ControlTabs.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","CreationAvailability","",["IO/UITypes/CreationAvailability.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","DecoDamage282","",["IO/UITypes/DecoDamage282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","DiseaseIcon","",["IO/UITypes/DiseaseIcon.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Equip083Art","装备",["IO/UITypes/Equip083Art.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Equip083Skin","装备",["IO/UITypes/Equip083Skin.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Equip282Window","装备",["IO/UITypes/Equip282Window.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","EquipDeco282","装备",["IO/UITypes/EquipDeco282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","EquipTitle282","装备",["IO/UITypes/EquipTitle282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","EquipmentClick","装备",["IO/UITypes/EquipmentClick.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","FavoriteCandidates","",["IO/UITypes/FavoriteCandidates.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","GMCommandList","",["IO/UITypes/GMCommandList.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","GridPanelLayout","",["IO/UITypes/GridPanelLayout.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","GridPanelSkin","",["IO/UITypes/GridPanelSkin.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","GuildSkillState","技能",["IO/UITypes/GuildSkillState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","HexaState","六转矩阵",["IO/UITypes/HexaState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Hud282Actions","底栏",["IO/UITypes/Hud282Actions.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","HudAssets223","底栏",["IO/UITypes/HudAssets223.inl"],["StatusBar3.img","UITotalMenu.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","HudMenuPanel","底栏",["IO/UITypes/HudMenuPanel.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","InfoBar282","",["IO/UITypes/InfoBar282.h"],["Basic.img","BattleSimulation.img","BattleSimulationReplay.img","Enchant.img","MapHelper.img","StatusBar3.img","UIMap.img","UIQuickSlot.img","UITotalMenu.img","UIWindow.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","InheritState","",["IO/UITypes/InheritState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ItemInventory282","背包",["IO/UITypes/ItemInventory282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ItemInventoryLayout","背包",["IO/UITypes/ItemInventoryLayout.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","KeyAssets223","键位",["IO/UITypes/KeyAssets223.inl"],["StatusBar3.img","UIQuickSlot.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","KeyConfigLayout","键位",["IO/UITypes/KeyConfigLayout.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","LoginNotice282","登录",["IO/UITypes/LoginNotice282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","LoginNoticeRoute","登录",["IO/UITypes/LoginNoticeRoute.h"],["Login.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","MapAssets223","",["IO/UITypes/MapAssets223.inl"],["Basic.img","ChatEmoticon.img","Enchant.img","MapHelper.img","UIMap.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","MesoLabel","",["IO/UITypes/MesoLabel.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","MiniMap282","小地图",["IO/UITypes/MiniMap282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","MinigameState","",["IO/UITypes/MinigameState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","NativeUI282","",["IO/UITypes/NativeUI282.h"],["0244.img","0309.img","Basic.img","BattleSimulation.img","BattleSimulationReplay.img","CashShop.img","ChatEmoticon.img","Enchant.img","GuildUI2.img","HexaMatrixUI.img","Quest.img","Skill.img","SkillSequence.img","StarCityUI.img","StatusBar3.img","UIAbyssExpedition.img","UICharacterInfo.img","UICharacterSwitching.img","UIEquip.img","UIFamiliar.img","UIInventory.img","UILinkSkill.img","UINpcShop.img","UIPVP.img","UIWindow.img","UIWindow2.img","UIWindow4.img","VMatrixUI.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","NpcShop223","商店",["IO/UITypes/NpcShop223.h","IO/UITypes/NpcShop223.inl"],["Basic.img","Npc.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","PadDiagram","",["IO/UITypes/PadDiagram.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","PadLegend","",["IO/UITypes/PadLegend.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","PetException282","宠物",["IO/UITypes/PetException282.h"],["UIPetException282"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","PetExclusions","宠物",["IO/UITypes/PetExclusions.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","PetItemSearch","宠物",["IO/UITypes/PetItemSearch.h"],["Consume.img","Eqp.img","Etc.img","Ins.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","PetOptions282","宠物",["IO/UITypes/PetOptions282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","PetTab282","宠物",["IO/UITypes/PetTab282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","QuickslotLayout","快捷格",["IO/UITypes/QuickslotLayout.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ScrollDestructionConfirm","",["IO/UITypes/ScrollDestructionConfirm.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ScrollQualityState","",["IO/UITypes/ScrollQualityState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SequenceBuffCandidates","增益",["IO/UITypes/SequenceBuffCandidates.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ShopPurchase223","商店",["IO/UITypes/ShopPurchase223.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ShortcutItems","",["IO/UITypes/ShortcutItems.h"],["0244.img","0309.img","SetItemInfo.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ShortcutPanel","",["IO/UITypes/ShortcutPanel.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","ShortcutQuests","",["IO/UITypes/ShortcutQuests.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SideNotice282","",["IO/UITypes/SideNotice282.h"],["BasicEff.img","UIWindowBT.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillAlarmArt","技能",["IO/UITypes/SkillAlarmArt.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillAlarmCandidates","技能",["IO/UITypes/SkillAlarmCandidates.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillAlarmState","技能",["IO/UITypes/SkillAlarmState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillBookAlarms","技能",["IO/UITypes/SkillBookAlarms.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillBookFavorites","技能",["IO/UITypes/SkillBookFavorites.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillBookLinks","技能",["IO/UITypes/SkillBookLinks.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillBookSequence","技能",["IO/UITypes/SkillBookSequence.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillDefaultPreview","技能",["IO/UITypes/SkillDefaultPreview.h"],["BasicEff.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillHyperGrants","技能",["IO/UITypes/SkillHyperGrants.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillLinkArt","技能",["IO/UITypes/SkillLinkArt.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillLinkCatalog","技能",["IO/UITypes/SkillLinkCatalog.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillLinkIcons","技能",["IO/UITypes/SkillLinkIcons.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillMacroPanel","技能",["IO/UITypes/SkillMacroPanel.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillPointPanel","技能",["IO/UITypes/SkillPointPanel.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillPreferences","技能",["IO/UITypes/SkillPreferences.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillSequence","技能",["IO/UITypes/SkillSequence.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillSequenceArt","技能",["IO/UITypes/SkillSequenceArt.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillSequenceInputs","技能",["IO/UITypes/SkillSequenceInputs.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillSkinPreview","技能",["IO/UITypes/SkillSkinPreview.h"],["Eqp.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillWideLayout","技能",["IO/UITypes/SkillWideLayout.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SkillWideSkin","技能",["IO/UITypes/SkillWideSkin.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","SoulWeapon083","",["IO/UITypes/SoulWeapon083.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Stats282Ap","属性",["IO/UITypes/Stats282Ap.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Stats282View","属性",["IO/UITypes/Stats282View.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Stats282Window","属性",["IO/UITypes/Stats282Window.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","StorageBag223","背包 收纳",["IO/UITypes/StorageBag223.h","IO/UITypes/StorageBag223.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Symbol282","",["IO/UITypes/Symbol282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","TransactionConfirmation","",["IO/UITypes/TransactionConfirmation.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Trunk282","仓库",["IO/UITypes/Trunk282.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","Trunk282Grid","仓库",["IO/UITypes/Trunk282Grid.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","TrunkOpen","仓库",["IO/UITypes/TrunkOpen.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAranCreation","",["IO/UITypes/UIAranCreation.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIAuctionState","",["IO/UITypes/UIAuctionState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICombatAssist282","",["IO/UITypes/UICombatAssist282.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UICygnusCreation","",["IO/UITypes/UICygnusCreation.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIDualBladeCreation","",["IO/UITypes/UIDualBladeCreation.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIEvanCreation","",["IO/UITypes/UIEvanCreation.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIExplorerCreation","",["IO/UITypes/UIExplorerCreation.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIFamiliarState","",["IO/UITypes/UIFamiliarState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIForceState","",["IO/UITypes/UIForceState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMesoMarketState","",["IO/UITypes/UIMesoMarketState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIMiniMap282","小地图",["IO/UITypes/UIMiniMap282.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStatsCanvas","属性",["IO/UITypes/UIStatsCanvas.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStatsClassic","属性",["IO/UITypes/UIStatsClassic.h"],["Basic.img"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStatsDetail","属性",["IO/UITypes/UIStatsDetail.h"],["STATSDETAIL"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStatsLayoutFlex","属性",["IO/UITypes/UIStatsLayoutFlex.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIStatsLayoutV4","属性",["IO/UITypes/UIStatsLayoutV4.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","UIWorldMap282","世界地图",["IO/UITypes/UIWorldMap282.inl"],["Mob.img","Npc.img","NpcLocation.img","UIWorldMap"]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","VCoreState","五转核心",["IO/UITypes/VCoreState.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","VMatrix223Art","五转矩阵",["IO/UITypes/VMatrix223Art.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","VMatrix223Books","五转矩阵",["IO/UITypes/VMatrix223Books.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","VMatrix223Filter","五转矩阵",["IO/UITypes/VMatrix223Filter.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","VMatrix223Inventory","五转矩阵 背包",["IO/UITypes/VMatrix223Inventory.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","VMatrix223Panel","五转矩阵",["IO/UITypes/VMatrix223Panel.inl"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","VMatrix223Rules","五转矩阵",["IO/UITypes/VMatrix223Rules.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","VMatrix223Text","五转矩阵",["IO/UITypes/VMatrix223Text.h"],[]],
+["双仓 083","68fc8d8d","E:/project/XiaoYe-MS-Client","WorldMap282","世界地图",["IO/UITypes/WorldMap282.h"],["Basic.img","MapHelper.img","UIMap.img","WorldMap.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAddonEquip","附加装备",["IO/UITypes/UIAddonEquip.cpp","IO/UITypes/UIAddonEquip.h"],["ADDONEQUIP"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAdmin","管理",["IO/UITypes/UIAdmin.cpp","IO/UITypes/UIAdmin.h"],["ADMIN"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAlliance","联盟",["IO/UITypes/UIAlliance.cpp","IO/UITypes/UIAlliance.h"],["ALLIANCE","Basic.img","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAllianceGrade","联盟等级",["IO/UITypes/UIAllianceGrade.cpp","IO/UITypes/UIAllianceGrade.h"],["ALLIANCE_GRADE","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAndroidEquip","机器人装备",["IO/UITypes/UIAndroidEquip.cpp","IO/UITypes/UIAndroidEquip.h"],["ANDROIDEQUIP"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAnvilDialog","铁砧",["IO/UITypes/UIAnvilDialog.cpp","IO/UITypes/UIAnvilDialog.h"],["ANVILDIALOG","Synthesizing.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAriantMatch","阿里安特竞技",["IO/UITypes/UIAriantMatch.cpp","IO/UITypes/UIAriantMatch.h"],["ARIANTMATCH"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAuction","拍卖行",["IO/UITypes/UIAuction.cpp","IO/UITypes/UIAuction.h"],["AUCTION","UIAuction.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIBagWindow","收纳背包",["IO/UITypes/UIBagWindow.cpp","IO/UITypes/UIBagWindow.h"],["BAGWINDOW","Bag.img","Basic.img","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIBattleStats","战斗统计",["IO/UITypes/UIBattleStats.cpp","IO/UITypes/UIBattleStats.h"],["BATTLESTATS","UIWindow4.img","UIWindow4_battlestats.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIBeautySalon","美容室",["IO/UITypes/UIBeautySalon.cpp","IO/UITypes/UIBeautySalon.h"],["BEAUTYSALON","Eqp.img","RoyalSalon.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIBossHP","首领血条",["IO/UITypes/UIBossHP.cpp","IO/UITypes/UIBossHP.h"],["BOSSHP","Mob.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIBreakthroughStone","突破石",["IO/UITypes/UIBreakthroughStone.cpp","IO/UITypes/UIBreakthroughStone.h"],["BREAKTHROUGHSTONE","UIWindowCN.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIBuffList","增益列表",["IO/UITypes/UIBuffList.cpp","IO/UITypes/UIBuffList.h"],["BUFFLIST","MobSkill.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICashBuyConfirm","商城购买确认",["IO/UITypes/UICashBuyConfirm.cpp","IO/UITypes/UICashBuyConfirm.h"],["Basic.img","CashShop.img","NOTICE"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICashGachapon","商城抽奖",["IO/UITypes/UICashGachapon.cpp","IO/UITypes/UICashGachapon.h"],["CASHGACHAPON"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICashShop","现金商城",["IO/UITypes/UICashShop.cpp","IO/UITypes/UICashShop.h"],["CASHSHOP","CashShop.img","MapleEzorsiaV2wzfiles.img","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIChannel","频道",["IO/UITypes/UIChannel.cpp","IO/UITypes/UIChannel.h"],["CHANNEL"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICharInfo","角色资料/个人情报",["IO/UITypes/UICharInfo.cpp","IO/UITypes/UICharInfo.h"],["0238.img","Basic.img","CHARINFO","Commodity.img","QuestInfo.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICharSelect","选角",["IO/UITypes/UICharSelect.cpp","IO/UITypes/UICharSelect.h"],["CHARSELECT","Login.img","StatusBar.img","UI_login.img","login.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIChat","聊天",["IO/UITypes/UIChat.cpp","IO/UITypes/UIChat.h"],["CHAT","CHATRANK","UIRank"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIChatBar","聊天栏",["IO/UITypes/UIChatBar.cpp","IO/UITypes/UIChatBar.h"],["Basic.img","CHATBAR","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIChatEmoticon","聊天表情",["IO/UITypes/UIChatEmoticon.cpp","IO/UITypes/UIChatEmoticon.h"],["Basic.img","CHATEMOTICON","ChatEmoticon.img","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIClientInfo","客户端信息",["IO/UITypes/UIClientInfo.cpp","IO/UITypes/UIClientInfo.h"],["CLIENTINFO"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIClock","时钟",["IO/UITypes/UIClock.cpp","IO/UITypes/UIClock.h"],["CLOCK","DeathCount.img","etc.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIColorPrism","染色棱镜",["IO/UITypes/UIColorPrism.cpp","IO/UITypes/UIColorPrism.h"],["0301.img","0501.img","Basic.img","COLORPRISM","ColorPrism.img","ItemEff.img","UIWindow.img","swordOL.img","swordOS.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICombatAssist","战斗辅助",["IO/UITypes/UICombatAssist.cpp","IO/UITypes/UICombatAssist.h"],["Basic.img","COMBATASSIST","UICombatAssist282.inl"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIComboCounter","连击",["IO/UITypes/UIComboCounter.cpp","IO/UITypes/UIComboCounter.h"],["COMBOCOUNTER"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICommonCreation","创角",["IO/UITypes/UICommonCreation.cpp","IO/UITypes/UICommonCreation.h"],["CLASSCREATION","Login.img","MakeCharInfo.img","MakeCharInfo192.img","login.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIContentsShortcut","内容快捷",["IO/UITypes/UIContentsShortcut.cpp","IO/UITypes/UIContentsShortcut.h"],["CONTENTSSHORTCUT"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICooldownList","冷却列表",["IO/UITypes/UICooldownList.cpp","IO/UITypes/UICooldownList.h"],["COOLDOWNLIST"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIDailyCheckin","每日签到",["IO/UITypes/UIDailyCheckin.cpp","IO/UITypes/UIDailyCheckin.h"],["DAILYCHECKIN"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIDailyGift","每日礼物",["IO/UITypes/UIDailyGift.cpp","IO/UITypes/UIDailyGift.h"],["DAILYGIFT","DailyGiftStage.img","UIWindow.img","UIWindow2.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIDamageRank","伤害排行",["IO/UITypes/UIDamageRank.cpp","IO/UITypes/UIDamageRank.h"],["Basic.img","DAMAGERANK","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIDamageSkinPicker","伤害皮肤",["IO/UITypes/UIDamageSkinPicker.cpp","IO/UITypes/UIDamageSkinPicker.h"],["DAMAGESKINPICKER","DamageSkin.img","DamageSkinUI.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIDeathNotice","死亡复活",["IO/UITypes/UIDeathNotice.cpp","IO/UITypes/UIDeathNotice.h"],["Basic.img","DEATHNOTICE","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIDelivery","快递",["IO/UITypes/UIDelivery.cpp","IO/UITypes/UIDelivery.h"],["DELIVERY"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIElementRevolver","元素",["IO/UITypes/UIElementRevolver.cpp","IO/UITypes/UIElementRevolver.h"],["ELEMENTREVOLVER"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIEnchantUnified","统一强化",["IO/UITypes/UIEnchantUnified.cpp","IO/UITypes/UIEnchantUnified.h"],["Basic.img","CharacterEff.img","ENCHANTUNIFIED","Enchant.img","Magnifier.img","UIWindow2Enh.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIEnergyBar","能量条",["IO/UITypes/UIEnergyBar.cpp","IO/UITypes/UIEnergyBar.h"],["ENERGYBAR"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIEnhance","强化",["IO/UITypes/UIEnhance.cpp","IO/UITypes/UIEnhance.h"],["ENHANCE"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIEquipInventory","装备栏",["IO/UITypes/UIEquipInventory.cpp","IO/UITypes/UIEquipInventory.h"],["Basic.img","EQUIPINVENTORY","UIWindow2.img","UIWindow4.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIEvent","活动",["IO/UITypes/UIEvent.cpp","IO/UITypes/UIEvent.h"],["EVENT"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIFamiliar","怪怪",["IO/UITypes/UIFamiliar.cpp","IO/UITypes/UIFamiliar.h"],["FAMILIAR","UIFamiliar.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIFamily","家族",["IO/UITypes/UIFamily.cpp","IO/UITypes/UIFamily.h"],["FAMILY"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIFamilyTree","家族树",["IO/UITypes/UIFamilyTree.cpp","IO/UITypes/UIFamilyTree.h"],["FAMILYTREE"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIForce","力量",["IO/UITypes/UIForce.cpp","IO/UITypes/UIForce.h"],["Basic.img","Eqp.img","FORCE","UIArcaneForce.img","UIAuthenticForce.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIGMCommandList","管理员命令",["IO/UITypes/UIGMCommandList.cpp","IO/UITypes/UIGMCommandList.h"],["GM_COMMANDLIST"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIGameHelper","游戏助手",["IO/UITypes/UIGameHelper.cpp","IO/UITypes/UIGameHelper.h"],["0900.img","132.img","CashShop.img","Consume.img","Eqp.img","Etc.img","GAMEHELPER","GameHelperFashion.img","GameHelperPortraits.img","GameHelperQuests.img","Ins.img","MainNotice.img","MonsterBook.img","UIWindow.img","Util.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIGender","性别",["IO/UITypes/UIGender.cpp","IO/UITypes/UIGender.h"],["GENDER","Login.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIGuild","公会",["IO/UITypes/UIGuild.cpp","IO/UITypes/UIGuild.h"],["GUILD","GuildUI.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIGuildBBS","公会公告板",["IO/UITypes/UIGuildBBS.cpp","IO/UITypes/UIGuildBBS.h"],["GUILDBBS","GuildBBS.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIGuildBoss","公会首领",["IO/UITypes/UIGuildBoss.cpp","IO/UITypes/UIGuildBoss.h"],["GUILDBOSS"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIGuildSkill","公会技能",["IO/UITypes/UIGuildSkill.cpp","IO/UITypes/UIGuildSkill.h"],["Basic.img","GUILDSKILL","GuildUI.img","GuildUI2.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIHexaMatrix","六转矩阵",["IO/UITypes/UIHexaMatrix.cpp","IO/UITypes/UIHexaMatrix.h"],["HEXAMATRIX","HexaMatrixUI.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIInheritance","传承",["IO/UITypes/UIInheritance.cpp","IO/UITypes/UIInheritance.h"],["INHERITANCE","UIWindow3.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIItemInventory","背包/道具栏",["IO/UITypes/UIItemInventory.cpp","IO/UITypes/UIItemInventory.h"],["Bag.img","Basic.img","ITEMINVENTORY","UIItemInventory282.inl"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIJoypad","手柄",["IO/UITypes/UIJoypad.cpp","IO/UITypes/UIJoypad.h"],["Basic.img","JOYPAD"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIKeyConfig","键位/键盘",["IO/UITypes/UIKeyConfig.cpp","IO/UITypes/UIKeyConfig.h"],["Basic.img","KEYCONFIG","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UILogin","登录",["IO/UITypes/UILogin.cpp","IO/UITypes/UILogin.h"],["LOGIN","Login.img","UI_login.img","login.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UILoginNotice","登录公告",["IO/UITypes/UILoginNotice.cpp","IO/UITypes/UILoginNotice.h"],["LOGINNOTICE","LOGINNOTICE_CONFIRM","Login.img","UIClassConfirm","UIKeyConfirm","UIKeySelect","UIQuitConfirm"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UILoginWait","登录等待",["IO/UITypes/UILoginWait.cpp","IO/UITypes/UILoginWait.h"],["LOGINWAIT","Login.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UILogo","开场标志",["IO/UITypes/UILogo.cpp","IO/UITypes/UILogo.h"],["Logo.img","START"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMTS","交易系统",["IO/UITypes/UIMTS.cpp","IO/UITypes/UIMTS.h"],["MTS"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMaker","制作",["IO/UITypes/UIMaker.cpp","IO/UITypes/UIMaker.h"],["MAKER","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMapInfoPanel","地图信息",["IO/UITypes/UIMapInfoPanel.cpp","IO/UITypes/UIMapInfoPanel.h"],["Basic.img","MonsterBook.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMapMobPanel","地图怪物掉落",["IO/UITypes/UIMapMobPanel.cpp","IO/UITypes/UIMapMobPanel.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMapSearchPanel","地图搜索",["IO/UITypes/UIMapSearchPanel.cpp","IO/UITypes/UIMapSearchPanel.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMapleTV","电视",["IO/UITypes/UIMapleTV.cpp","IO/UITypes/UIMapleTV.h"],["ADMINCLAIM","CLASSMATCH","MAPLETV","UIAdminClaim","UIClassMatch"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMedal","勋章",["IO/UITypes/UIMedal.cpp","IO/UITypes/UIMedal.h"],["Eqp.img","MEDAL","QuestInfo.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMegaphone","喇叭",["IO/UITypes/UIMegaphone.cpp","IO/UITypes/UIMegaphone.h"],["0539.img","ARTMEGAPHONE","AVATARMEGABANNER","AVATARMEGAPHONE","UIArtMegaphone","UIAvatarMegaBanner","UIAvatarMegaphone"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMemo","便笺",["IO/UITypes/UIMemo.cpp","IO/UITypes/UIMemo.h"],["MEMO"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMerchant","商人摊位",["IO/UITypes/UIMerchant.cpp","IO/UITypes/UIMerchant.h"],["MERCHANT"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMesoMarket","金币市场",["IO/UITypes/UIMesoMarket.cpp","IO/UITypes/UIMesoMarket.h"],["MESOMARKET","UIMesoMarket.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMessenger","聊天信使",["IO/UITypes/UIMessenger.cpp","IO/UITypes/UIMessenger.h"],["Basic.img","MESSENGER"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMiniMap","小地图",["IO/UITypes/UIMiniMap.cpp","IO/UITypes/UIMiniMap.h"],["Basic.img","MINIMAP","Map.img","MapHelper.img","UIMiniMap282.inl","UIWindow.img","UIWindow2.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMinigame","小游戏",["IO/UITypes/UIMinigame.cpp","IO/UITypes/UIMinigame.h"],["Basic.img","MINIGAME","MINIGAMETABLE","UIMinigameTable"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMiscShells","杂项窗口/任务提示/举报/改名/转服/宏",["IO/UITypes/UIMiscShells.cpp","IO/UITypes/UIMiscShells.h"],["ARANSKILLGUIDE","ASKPET","BETAEDITION","BOOKUI","Basic.img","CANCELREQUESTS","CASHCANAME","CASHCATRANSFER","CASHTRADINGROOM","CHARACTERCLONE","CLAIM","CONTEXTMENU","COUNSEL","COUPON","CREATECYGNUS","DIMENSIONALMIRROR","ENCHANTSKILL","ENTRUSTEDSHOP","EVENTWINDOW","EXCEPTIONITEMSEARCH","FADEYESNO","FLOATNOTICE","GAMEMENU","GMBOARD","GROUPDLG","Game.img","INCUBATOR","INITIALQUIZ","ITEMMEGAPHONE","ITEMMOVE","ITEMPROTECTOR","ITEMSEARCH","KARMASCISSORS","MACROSKILL","MACROUI","MAPLEEVENT","MATEMESSAGE","MEGAPHONEBASIC","MEMBERSHOP","MOBGAGE","MONSTERKILLING","MULTILINE","MURUENGRAID","MiniGame.img","PERSONALSHOP","QUESTALARM","QUESTICON","RADIO","RANKINGUI","RESETUI","SHORTCUTUI","SKILLEX","SKILLMACROEX","SKILLUP","SLIDEMENU","SPEEDQUIZ","StatusBar3.img","TELEPORTUI","TRADINGROOM","TRANSFORMUI","UIAranSkillGuide","UIAskPet","UIBetaEdition","UIBook","UICancelRequests","UICashNameChange","UICashTradingRoom","UICashTransferWorld","UICharacterClone","UIClaim","UIContextMenu","UICounsel","UICoupon","UICreateCygnus","UIDimensionalMirror","UIEnchantSkill","UIEntrustedShop","UIEventWindow","UIExceptionItemSearch","UIFadeYesNo","UIFloatNotice","UIGMBoard","UIGameMenu","UIGroupDlg","UIIncubator","UIInitialQuiz","UIItemMegaphone","UIItemMove","UIItemProtector","UIItemSearch","UIKarmaScissors","UIMacro","UIMacroSkill","UIMapleEvent","UIMateMessage","UIMegaphoneBasic","UIMemberShop","UIMobGage","UIMonsterKilling","UIMultiLine","UIMuruengRaid","UIPersonalShop","UIQuestAlarm","UIQuestIcon","UIRadio","UIRanking","UIReport","UIReset","UIShortCut","UISkillEx","UISkillMacroEx","UISkillUp","UISlideMenu","UISpeedQuiz","UITeleport","UITradingRoom","UITransform","UIUtilDlgEx","UIUtilDlgExAvatar","UIUtilDlgExMultiPet","UIUtilDlgExPet","UIWhisperTargetDlg","UIWindow.img","UTILDLGEX","UTILDLGEX_AVATAR","UTILDLGEX_MULTIPET","UTILDLGEX_PET","WHISPERTARGET"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMonsterBook","怪物手册",["IO/UITypes/UIMonsterBook.cpp","IO/UITypes/UIMonsterBook.h"],["0238.img","MONSTERBOOK","Mob.img","MonsterBook.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMonsterCarnival","怪物嘉年华",["IO/UITypes/UIMonsterCarnival.cpp","IO/UITypes/UIMonsterCarnival.h"],["MCGuardian.img","MCSkill.img","MONSTERCARNIVAL","Mob.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMyHome","我的小屋",["IO/UITypes/UIMyHome.cpp","IO/UITypes/UIMyHome.h"],["MYHOME"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMysticBadge","徽章",["IO/UITypes/UIMysticBadge.cpp","IO/UITypes/UIMysticBadge.h"],["MYSTICBADGE","UIArcaneForce.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UINewYearsCard","贺年卡",["IO/UITypes/UINewYearsCard.cpp","IO/UITypes/UINewYearsCard.h"],["NEWYEARSCARD"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UINotice","提示",["IO/UITypes/UINotice.cpp","IO/UITypes/UINotice.h"],["Basic.img","NOTICE","NOTICE_OK","UIEnterNumber","UIEnterString","UIOk","UIYesNo"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UINpcTalk","NPC对话",["IO/UITypes/UINpcTalk.cpp","IO/UITypes/UINpcTalk.h"],["0000000.img","Basic.img","Mob.img","NPCTALK","Npc.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIOptionMenu","设置选项",["IO/UITypes/UIOptionMenu.cpp","IO/UITypes/UIOptionMenu.h"],["Basic.img","GAMEOPT","OPTIONMENU","SYSOPT","StatusBar3.img","UIGameOpt","UISysOpt"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIPartyRace","组队竞赛",["IO/UITypes/UIPartyRace.cpp","IO/UITypes/UIPartyRace.h"],["PARTYRACE"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIPartySearch","组队搜索",["IO/UITypes/UIPartySearch.cpp","IO/UITypes/UIPartySearch.h"],["Basic.img","PARTYSEARCH"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIPetEquipPick","宠物装备选择",["IO/UITypes/UIPetEquipPick.cpp","IO/UITypes/UIPetEquipPick.h"],["Basic.img","PETEQUIPPICK","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIPlant","植物",["IO/UITypes/UIPlant.cpp","IO/UITypes/UIPlant.h"],["PLANT","RAISE","UIRaise"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIPotionJar","药水罐",["IO/UITypes/UIPotionJar.cpp","IO/UITypes/UIPotionJar.h"],["POTIONJAR","PotionJar.img","药剂罐.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIQuestLog","任务日志",["IO/UITypes/UIQuestLog.cpp","IO/UITypes/UIQuestLog.h"],["Basic.img","Npc.img","NpcLocation.img","QUESTLOG","QuestCategory.img","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIQuickslotConfig","快捷格设置",["IO/UITypes/UIQuickslotConfig.cpp","IO/UITypes/UIQuickslotConfig.h"],["Basic.img","QUICKSLOTCONFIG","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIQuit","退出",["IO/UITypes/UIQuit.cpp","IO/UITypes/UIQuit.h"],["QUIT","UIWindow6.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIRaceSelect","职业选择",["IO/UITypes/UIRaceSelect.cpp","IO/UITypes/UIRaceSelect.h"],["501.img","530.img","531.img","532.img","ForbiddenName.img","Login.img","RACESELECT"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIRecommendWorld","推荐区服",["IO/UITypes/UIRecommendWorld.cpp","IO/UITypes/UIRecommendWorld.h"],["Login.img","RECOMMENDWORLD"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIRegion","地区",["IO/UITypes/UIRegion.cpp","IO/UITypes/UIRegion.h"],["Gateway.img","Login.img","REGION"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIRemoteGachapon","远程抽奖",["IO/UITypes/UIRemoteGachapon.cpp","IO/UITypes/UIRemoteGachapon.h"],["REMOTEGACHAPON"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIRpsGame","猜拳",["IO/UITypes/UIRpsGame.cpp","IO/UITypes/UIRpsGame.h"],["RPSGAME"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIScrollQuality","卷轴品质",["IO/UITypes/UIScrollQuality.cpp","IO/UITypes/UIScrollQuality.h"],["SCROLLQUALITY","UIWindow2.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIShop","NPC商店",["IO/UITypes/UIShop.cpp","IO/UITypes/UIShop.h"],["Basic.img","SHOP","UIShopQuantity"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UISideIconBar","侧栏图标",["IO/UITypes/UISideIconBar.cpp","IO/UITypes/UISideIconBar.h"],["SIDEICONBAR"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UISkillBook","技能书",["IO/UITypes/UISkillBook.cpp","IO/UITypes/UISkillBook.h"],["Basic.img","SKILLBOOK"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UISoftKey","软键盘",["IO/UITypes/UISoftKey.cpp","IO/UITypes/UISoftKey.h"],["SOFTKEYBOARD","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UISpecial","特殊",["IO/UITypes/UISpecial.cpp","IO/UITypes/UISpecial.h"],["SPECIALUI","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStatsInfo","角色属性/能力值",["IO/UITypes/UIStatsInfo.cpp","IO/UITypes/UIStatsInfo.h"],["Basic.img","STATSINFO"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStatusBar","底栏/总菜单",["IO/UITypes/UIStatusBar.cpp","IO/UITypes/UIStatusBar.h"],["Basic.img","QuickslotLayout.inl","STATUSBAR","StatusBar.img","UIWindow.img","UIWindow2.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStatusMessenger","状态消息",["IO/UITypes/UIStatusMessenger.cpp","IO/UITypes/UIStatusMessenger.h"],["STATUSMESSENGER"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStorage","仓库",["IO/UITypes/UIStorage.cpp","IO/UITypes/UIStorage.h"],["STORAGE","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStoreBank","雇佣商店取回",["IO/UITypes/UIStoreBank.cpp","IO/UITypes/UIStoreBank.h"],["STOREBANK"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UITemporaryStatView","临时状态",["IO/UITypes/UITemporaryStatView.cpp","IO/UITypes/UITemporaryStatView.h"],["TEMPORARYSTATVIEW"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UITermsOfService","服务条款",["IO/UITypes/UITermsOfService.cpp","IO/UITypes/UITermsOfService.h"],["Login.img","TOS","TrialEULA.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UITotemEquip","图腾",["IO/UITypes/UITotemEquip.cpp","IO/UITypes/UITotemEquip.h"],["TOTEMEQUIP"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UITrade","交易",["IO/UITypes/UITrade.cpp","IO/UITypes/UITrade.h"],["Basic.img","TRADE"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UITreasureBox","宝箱",["IO/UITypes/UITreasureBox.cpp","IO/UITypes/UITreasureBox.h"],["TREASUREBOX"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIUserList","名单/好友",["IO/UITypes/UIUserList.cpp","IO/UITypes/UIUserList.h"],["Basic.img","USERLIST"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIVMatrix","五转V矩阵",["IO/UITypes/UIVMatrix.cpp","IO/UITypes/UIVMatrix.h"],["VMATRIX","VMatrixUI.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIVegaSpell","卷轴魔法",["IO/UITypes/UIVegaSpell.cpp","IO/UITypes/UIVegaSpell.h"],["VEGASPELL"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIViciousHammer","锤子",["IO/UITypes/UIViciousHammer.cpp","IO/UITypes/UIViciousHammer.h"],["VICIOUSHAMMER"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIViewAllChar","全部角色",["IO/UITypes/UIViewAllChar.cpp","IO/UITypes/UIViewAllChar.h"],["Login.img","VIEWALLCHAR"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIWedding","婚礼",["IO/UITypes/UIWedding.cpp","IO/UITypes/UIWedding.h"],["WEDDING"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIWindowCashShop","窗口商城",["IO/UITypes/UIWindowCashShop.cpp","IO/UITypes/UIWindowCashShop.h"],["Basic.img","CashShop.img","UIWindow.img","WINDOWCASHSHOP"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIWitchForest","魔女森林",["IO/UITypes/UIWitchForest.cpp","IO/UITypes/UIWitchForest.h"],["UIWindowCN.img","WITCHFOREST"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIWorldMap","世界地图",["IO/UITypes/UIWorldMap.cpp","IO/UITypes/UIWorldMap.h"],["Basic.img","MapHelper.img","UIWindow.img","UIWorldMap282.inl","WORLDMAP","WorldMap.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIWorldSelect","选区/世界",["IO/UITypes/UIWorldSelect.cpp","IO/UITypes/UIWorldSelect.h"],["Gateway.img","Login.img","WORLDSELECT"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ActionKeySkin","键位",["IO/UITypes/ActionKeySkin.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Badge282View","",["IO/UITypes/Badge282View.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","BossBarLayers","首领",["IO/UITypes/BossBarLayers.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","BossGaugeRules","首领",["IO/UITypes/BossGaugeRules.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","BossPageLayout","首领",["IO/UITypes/BossPageLayout.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","BossWheelLayout","首领",["IO/UITypes/BossWheelLayout.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","CashShopBuyer","商店",["IO/UITypes/CashShopBuyer.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","CashShopLayout","商店",["IO/UITypes/CashShopLayout.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","CharOrder282","",["IO/UITypes/CharOrder282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ChatBar282","",["IO/UITypes/ChatBar282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ClassicMenuIcons","",["IO/UITypes/ClassicMenuIcons.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ClassicRaceArt","",["IO/UITypes/ClassicRaceArt.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ClassicRacePages","",["IO/UITypes/ClassicRacePages.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","CombatAssist282","",["IO/UITypes/CombatAssist282.h"],["Basic.img","BattleSimulation.img","BattleSimulationReplay.img","StatusBar3.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ControlTabs","",["IO/UITypes/ControlTabs.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","CreationAvailability","",["IO/UITypes/CreationAvailability.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","DamageSkinCoupons282","",["IO/UITypes/DamageSkinCoupons282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","DamageSkinFilter","",["IO/UITypes/DamageSkinFilter.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","DiseaseIcon","",["IO/UITypes/DiseaseIcon.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Equip083Art","装备",["IO/UITypes/Equip083Art.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Equip083Skin","装备",["IO/UITypes/Equip083Skin.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Equip282Skin","装备",["IO/UITypes/Equip282Skin.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Equip282Window","装备",["IO/UITypes/Equip282Window.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","EquipMain282Click","装备",["IO/UITypes/EquipMain282Click.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","FamiliarFilter","",["IO/UITypes/FamiliarFilter.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","GMCommandList","",["IO/UITypes/GMCommandList.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","GridPanelLayout","",["IO/UITypes/GridPanelLayout.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","GridPanelSkin","",["IO/UITypes/GridPanelSkin.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","GuildSkillState","技能",["IO/UITypes/GuildSkillState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Hexa282","六转矩阵",["IO/UITypes/Hexa282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","HexaState","六转矩阵",["IO/UITypes/HexaState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Hud282Actions","底栏",["IO/UITypes/Hud282Actions.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","HudMenuPanel","底栏",["IO/UITypes/HudMenuPanel.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","InfoBar282","",["IO/UITypes/InfoBar282.h"],["Basic.img","BattleSimulation.img","BattleSimulationReplay.img","Enchant.img","MapHelper.img","StatusBar3.img","UIMap.img","UIQuickSlot.img","UITotalMenu.img","UIWindow.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","InheritState","",["IO/UITypes/InheritState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ItemInventory282","背包",["IO/UITypes/ItemInventory282.h"],["Quest.img","SkillSequence.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ItemInventory282Layout","背包",["IO/UITypes/ItemInventory282Layout.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ItemInventoryLayout","背包",["IO/UITypes/ItemInventoryLayout.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Jewel282Input","",["IO/UITypes/Jewel282Input.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","KeyConfigLayout","键位",["IO/UITypes/KeyConfigLayout.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","KeyEditor083","键位",["IO/UITypes/KeyEditor083.h"],["Basic.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","LoginNoticeRoute","登录",["IO/UITypes/LoginNoticeRoute.h"],["Login.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","MesoLabel","",["IO/UITypes/MesoLabel.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","MiniMap282","小地图",["IO/UITypes/MiniMap282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","MinigameState","",["IO/UITypes/MinigameState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","NativeUI282","",["IO/UITypes/NativeUI282.h"],["000.img","Basic.img","BattleSimulation.img","BattleSimulationReplay.img","Enchant.img","GuildUI2.img","Skill.img","StarCityUI.img","StatusBar3.img","UIAbyssExpedition.img","UICharacterInfo.img","UIEquip.img","UIInventory.img","UIMExplorer.img","UIRoguelikeWz2.img","UIWindow.img","UIWindow2.img","UIWindow4.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","PadDiagram","",["IO/UITypes/PadDiagram.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","PadLegend","",["IO/UITypes/PadLegend.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","PetException282","宠物",["IO/UITypes/PetException282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","PetExceptionSearch","宠物",["IO/UITypes/PetExceptionSearch.h"],["Consume.img","Eqp.img","Etc.img","Ins.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","PetExclusionState","宠物",["IO/UITypes/PetExclusionState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","PetExclusionSync","宠物",["IO/UITypes/PetExclusionSync.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","PetSkillUse282","宠物 技能",["IO/UITypes/PetSkillUse282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","PetTab282","宠物",["IO/UITypes/PetTab282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","QuickslotLayout","快捷格",["IO/UITypes/QuickslotLayout.inl"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ScrollDestructionConfirm","",["IO/UITypes/ScrollDestructionConfirm.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","ScrollQualityState","",["IO/UITypes/ScrollQualityState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","SideNotice282","",["IO/UITypes/SideNotice282.h"],["BasicEff.img","UIWindowBT.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","SkillBook282","技能",["IO/UITypes/SkillBook282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","SkillBook282Rules","技能",["IO/UITypes/SkillBook282Rules.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","SkillWideLayout","技能",["IO/UITypes/SkillWideLayout.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","SkillWideSkin","技能",["IO/UITypes/SkillWideSkin.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","SoulWeapon083","",["IO/UITypes/SoulWeapon083.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Stats282Ap","属性",["IO/UITypes/Stats282Ap.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Stats282Profile","属性",["IO/UITypes/Stats282Profile.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Stats282Window","属性",["IO/UITypes/Stats282Window.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Trunk282","仓库",["IO/UITypes/Trunk282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Trunk282Grid","仓库",["IO/UITypes/Trunk282Grid.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","Trunk282Take","仓库",["IO/UITypes/Trunk282Take.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAranCreation","",["IO/UITypes/UIAranCreation.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIAuctionState","",["IO/UITypes/UIAuctionState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICombatAssist282","",["IO/UITypes/UICombatAssist282.inl"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UICygnusCreation","",["IO/UITypes/UICygnusCreation.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIDualBladeCreation","",["IO/UITypes/UIDualBladeCreation.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIEvanCreation","",["IO/UITypes/UIEvanCreation.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIExplorerCreation","",["IO/UITypes/UIExplorerCreation.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIFamiliarNativeState","",["IO/UITypes/UIFamiliarNativeState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIFamiliarState","",["IO/UITypes/UIFamiliarState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIForceState","",["IO/UITypes/UIForceState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIItemInventory282","背包",["IO/UITypes/UIItemInventory282.inl"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMesoMarketState","",["IO/UITypes/UIMesoMarketState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIMiniMap282","小地图",["IO/UITypes/UIMiniMap282.inl"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIPetException282","宠物",["IO/UITypes/UIPetException282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStatsCanvas","属性",["IO/UITypes/UIStatsCanvas.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStatsClassic","属性",["IO/UITypes/UIStatsClassic.h"],["Basic.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStatsDetail","属性",["IO/UITypes/UIStatsDetail.h"],["STATSDETAIL"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStatsLayoutFlex","属性",["IO/UITypes/UIStatsLayoutFlex.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIStatsLayoutV4","属性",["IO/UITypes/UIStatsLayoutV4.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UITitle282","",["IO/UITypes/UITitle282.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","UIWorldMap282","世界地图",["IO/UITypes/UIWorldMap282.inl"],["Mob.img","Npc.img","NpcLocation.img","UIWorldMap"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","VCoreState","五转核心",["IO/UITypes/VCoreState.h"],[]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","WorldMap282","世界地图",["IO/UITypes/WorldMap282.h"],["Basic.img","MapHelper.img","UIMap.img","WorldMap.img"]],
+["归档 282","d486984e","E:/project/XiaoYe-MS-Client","WorldSelect282","",["IO/UITypes/WorldSelect282.h"],[]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIBuffList","增益列表",["client/IO/UITypes/UIBuffList.cpp","client/IO/UITypes/UIBuffList.h"],["BUFFLIST"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UICashShop","现金商城",["client/IO/UITypes/UICashShop.cpp","client/IO/UITypes/UICashShop.h"],["CASHSHOP","CashShop.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIChannel","频道",["client/IO/UITypes/UIChannel.cpp","client/IO/UITypes/UIChannel.h"],["CHANNEL","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UICharInfo","角色资料/个人情报",["client/IO/UITypes/UICharInfo.cpp","client/IO/UITypes/UICharInfo.h"],["Basic.img","CHARINFO","QuestInfo.img","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UICharSelect","选角",["client/IO/UITypes/UICharSelect.cpp","client/IO/UITypes/UICharSelect.h"],["CHARSELECT","Login.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIChat","聊天",["client/IO/UITypes/UIChat.cpp","client/IO/UITypes/UIChat.h"],["Basic.img","CHAT","CHATRANK","UIRank","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIChatBar","聊天栏",["client/IO/UITypes/UIChatBar.cpp","client/IO/UITypes/UIChatBar.h"],["Basic.img","CHATBAR","StatusBar.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UICommonCreation","创角",["client/IO/UITypes/UICommonCreation.cpp","client/IO/UITypes/UICommonCreation.h"],["CLASSCREATION","Login.img","MakeCharInfo.img","login.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIEquipInventory","装备栏",["client/IO/UITypes/UIEquipInventory.cpp","client/IO/UITypes/UIEquipInventory.h"],["Basic.img","EQUIPINVENTORY","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIEvent","活动",["client/IO/UITypes/UIEvent.cpp","client/IO/UITypes/UIEvent.h"],["Basic.img","EVENT","UIWindow2.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIGender","性别",["client/IO/UITypes/UIGender.cpp","client/IO/UITypes/UIGender.h"],["GENDER","Login.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIItemInventory","背包/道具栏",["client/IO/UITypes/UIItemInventory.cpp","client/IO/UITypes/UIItemInventory.h"],["Basic.img","ITEMINVENTORY","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIJoypad","手柄",["client/IO/UITypes/UIJoypad.cpp","client/IO/UITypes/UIJoypad.h"],["Basic.img","JOYPAD","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIKeyConfig","键位/键盘",["client/IO/UITypes/UIKeyConfig.cpp","client/IO/UITypes/UIKeyConfig.h"],["Basic.img","KEYCONFIG","StatusBar3.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UILogin","登录",["client/IO/UITypes/UILogin.cpp","client/IO/UITypes/UILogin.h"],["LOGIN","Login.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UILoginNotice","登录公告",["client/IO/UITypes/UILoginNotice.cpp","client/IO/UITypes/UILoginNotice.h"],["LOGINNOTICE","LOGINNOTICE_CONFIRM","Login.img","UIClassConfirm","UIKeyConfirm","UIKeySelect","UIQuitConfirm","UIWindow2.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UILoginWait","登录等待",["client/IO/UITypes/UILoginWait.cpp","client/IO/UITypes/UILoginWait.h"],["LOGINWAIT","Login.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UILogo","开场标志",["client/IO/UITypes/UILogo.cpp","client/IO/UITypes/UILogo.h"],["Logo.img","START"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIMiniMap","小地图",["client/IO/UITypes/UIMiniMap.cpp","client/IO/UITypes/UIMiniMap.h"],["Basic.img","MINIMAP","Map.img","MapHelper.img","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UINotice","提示",["client/IO/UITypes/UINotice.cpp","client/IO/UITypes/UINotice.h"],["Basic.img","NOTICE","UIEnterNumber","UIOk","UIYesNo"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UINpcTalk","NPC对话",["client/IO/UITypes/UINpcTalk.cpp","client/IO/UITypes/UINpcTalk.h"],["Basic.img","Eqp.img","Mob.img","NPCTALK","Npc.img","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIOptionMenu","设置选项",["client/IO/UITypes/UIOptionMenu.cpp","client/IO/UITypes/UIOptionMenu.h"],["OPTIONMENU","StatusBar3.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIQuestAlarm","任务提示",["client/IO/UITypes/UIQuestAlarm.cpp","client/IO/UITypes/UIQuestAlarm.h"],["Basic.img","Cash.img","Check.img","Consume.img","Eqp.img","Etc.img","Ins.img","Mob.img","QUESTALARM","QuestInfo.img","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIQuestLog","任务日志",["client/IO/UITypes/UIQuestLog.cpp","client/IO/UITypes/UIQuestLog.h"],["Basic.img","QUESTLOG","UIWindow2.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIQuit","退出",["client/IO/UITypes/UIQuit.cpp","client/IO/UITypes/UIQuit.h"],["Basic.img","QUIT"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIRaceSelect","职业选择",["client/IO/UITypes/UIRaceSelect.cpp","client/IO/UITypes/UIRaceSelect.h"],["Eqp.img","Login.img","RACESELECT","login.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIRegion","地区",["client/IO/UITypes/UIRegion.cpp","client/IO/UITypes/UIRegion.h"],["Gateway.img","Login.img","REGION"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIShop","NPC商店",["client/IO/UITypes/UIShop.cpp","client/IO/UITypes/UIShop.h"],["Basic.img","SHOP","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UISkillBook","技能书",["client/IO/UITypes/UISkillBook.cpp","client/IO/UITypes/UISkillBook.h"],["Basic.img","SKILLBOOK","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UISoftKey","软键盘",["client/IO/UITypes/UISoftKey.cpp","client/IO/UITypes/UISoftKey.h"],["Login.img","SOFTKEYBOARD"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIStatsInfo","角色属性/能力值",["client/IO/UITypes/UIStatsInfo.cpp","client/IO/UITypes/UIStatsInfo.h"],["Basic.img","STATSINFO","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIStatusBar","底栏/总菜单",["client/IO/UITypes/UIStatusBar.cpp","client/IO/UITypes/UIStatusBar.h"],["Basic.img","STATUSBAR","StatusBar.img","UIWindow.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIStatusMessenger","状态消息",["client/IO/UITypes/UIStatusMessenger.cpp","client/IO/UITypes/UIStatusMessenger.h"],["STATUSMESSENGER"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UITermsOfService","服务条款",["client/IO/UITypes/UITermsOfService.cpp","client/IO/UITypes/UITermsOfService.h"],["Basic.img","Login.img","TOS","TrialEULA.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIUserList","名单/好友",["client/IO/UITypes/UIUserList.cpp","client/IO/UITypes/UIUserList.h"],["Basic.img","UIWindow2.img","USERLIST"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIWorldMap","世界地图",["client/IO/UITypes/UIWorldMap.cpp","client/IO/UITypes/UIWorldMap.h"],["MapHelper.img","UIWindow.img","WORLDMAP","WorldMap.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIWorldSelect","选区/世界",["client/IO/UITypes/UIWorldSelect.cpp","client/IO/UITypes/UIWorldSelect.h"],["Login.img","WORLDSELECT"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","LiveLogin","登录",["client/IO/UITypes/LiveLogin.h"],["Login.img"]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","LocalLoginView","登录",["client/IO/UITypes/LocalLoginView.h"],[]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIAranCreation","",["client/IO/UITypes/UIAranCreation.h"],[]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UICygnusCreation","",["client/IO/UITypes/UICygnusCreation.h"],[]],
+["独立 083","ac6543a","E:/project/XiaoYe-083","UIExplorerCreation","",["client/IO/UITypes/UIExplorerCreation.h"],[]]
+]</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const records=JSON.parse(el("data").textContent);
+const cats=["全部","功能","双端","目录","配色","布局","复盘","源码"];
+const names=["全部","功能入口","双端处理","客户端目录","配色","布局与分卷","开发复盘","窗口源码"];
+function normalize(s){
+  return s.normalize("NFKC").toLowerCase().replaceAll("\\","/").replace(/v\s*矩阵/g,"五转矩阵")
+    .replace(/技能窗/g,"技能书").replace(/国服/g,"223").replace(/台服/g,"tms")
+    .replace(/(cms|tms)(?=\d)/g,"$1 ");
+}
+const data=records.map(r=>{
+  const source=r.length===7;
+  const cat=source?"源码":r[0],head=source?r[0]+"  ·  "+r[1]:r[1];
+  const content=source?[r[0],r[1],r[3],r[4],...r[5],...r[6]]:[cat,head,...r[2],...r[3]];
+  if(["功能","双端"].includes(cat))content.push("双仓 083");
+  if(/五转|VMatrix|VCore/i.test(content.join(" ")))content.push("五转矩阵");
+  if(/六转|Hexa/i.test(content.join(" ")))content.push("六转矩阵");
+  if(/技能书|技能窗|UISkillBook/.test(content.join(" ")))content.push("技能书 技能窗");
+  if(/282\.5/.test(content.join(" ")))content.push("台服");
+  if(/\b223\b/.test(content.join(" ")))content.push("CMS");
+  return {r,cat,head,source,search:normalize(content.join(" "))};
+}).sort((a,b)=>cats.indexOf(a.cat)-cats.indexOf(b.cat));
+let category="全部",limit=45,toast;
+const escapeText=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const esc=escapeText;
+function styleText(value){
+  return esc(value).replace(/#[a-f\d]{8}\b|#[a-f\d]{6}\b|\bUI[A-Z][A-Za-z0-9_]*(?:\.img)?\b/gi, token=>{
+    if(token[0]==="#")return '<button class="swatch" data-copy="'+token+'" title="复制色值"><i style="--sample:'+token+'"></i>'+token+'</button>';
+    if(!token.startsWith("UI")||token.endsWith(".img"))return token;
+    return '<button class="link" data-find="'+token+'" title="查找 '+token+'">'+token+'</button>';
+  });
+}
+function docRow(row,header){
+  const cells=header?row[2]:row[3];
+  return '<div role="row" class="row'+(header?' head':'')+(cells.length===3?' three':'')+'">'+
+    cells.map((cell,i)=>'<div role="'+(header?'columnheader':'cell')+'" data-label="'+esc(row[2][i])+'">'+
+    (header?esc(cell):styleText(cell))+'</div>').join("")+'</div>';
+}
+function fileRow([label,commit,root,stem,alias,paths,symbols]){
+  const buttons=paths.map(path=>{
+    const command='git -C "'+root+'" show "'+commit+':'+path+'"';
+    return '<button title="复制 '+esc(command)+'" data-copy="'+esc(command)+'">'+esc(path)+' ⧉</button>';
+  }).join("");
+  const all=esc(symbols.join("  ·  "));
+  const refs=symbols.length>12?'<details><summary>展开 '+symbols.length+' 条类名、类型与引用线索</summary>'+all+'</details>':all;
+  return '<article><b>'+esc(stem)+'</b>　'+esc(alias)+'<div class="source">'+buttons+'</div><div class="refs">'+refs+'</div></article>';
+}
+const advice={
+  "全部":"先查功能和窗口，再看资源来源与版本差异。要查指定工程的完整文件清单，请选择右上方的源码快照。",
+  "功能":"窗口默认从 IO/UITypes/ 开始找。类名带 282 时也要检查实际资源来源。入口存在不代表功能已开放。",
+  "双端":"双仓 083 快照　·　客户端 68fc8d8d　/　服务端 84d91492c2。回包处理与服务端业务类分列。",
+  "目录":"源码 Data/ 放 C++ 数据类，运行目录 Data/ 才是资源根。分卷跟随实际外链，先确认地区和构建。",
+  "配色":"点击色块复制。坐标从 PNG 左上角起算。八位色末两位为 Alpha。单点样本仅代表相应控件，注意渐变、抖色与合成背景。",
+  "布局":"小版本可先沿用目录检索。地区、主题或构建变化时，分别核对画布归属、原点、尺寸、状态帧、命中和动作含义。",
+  "复盘":"截至 G1829，最后一次有部署清单的是 G1824。若仍运行旧版，请避免使用轮回石碑，有封印 4310000 时避免兑换。",
+  "源码":"仅列各提交 IO/UITypes/ 的 Git 跟踪文件。点击路径复制 git show 命令，无需切换分支。名称与代码引用仅供定位，含候选路径和注释。"
+};
+function render(){
+  const terms=normalize(el("q").value).trim().split(/\s+/).filter(Boolean);
+  const scope=el("scope").value;
+  const matches=data.filter(o=>terms.every(t=>o.search.includes(t)));
+  const totals=Object.fromEntries(cats.map(c=>[c,0]));
+  for(const o of matches){
+    if(!scope||!o.source||o.r[0]===scope)totals[o.cat]++;
+    totals["全部"]++;
+  }
+  el("tabs").innerHTML=cats.map((c,i)=>'<button data-type="'+c+'" aria-pressed="'+(category===c)+'">'+names[i]+' <small>'+totals[c]+'</small></button>').join("");
+  const active=category==="全部"?matches:matches.filter(o=>o.cat===category&&(!scope||o.r[0]===scope));
+  const files=active.reduce((n,o)=>n+(o.source?o.r[5].length:0),0);
+  const slice=active.slice(0,limit);
+  el("count").textContent=active.length+" 条结果"+(files?"　·　含 "+files+" 个源码文件":"")+
+    (active.length>limit?"　·　已显示 "+limit+" 条":"");
+  el("note").textContent=advice[category];
+  let html="",last="";
+  for(const {r,head,source} of slice){
+    if(last!==head){
+      if(last)html+="</section>";
+      last=head;
+      html+='<h2>'+esc(head)+'</h2><section class="sheet"'+(source?'':' role="table" aria-label="'+esc(head)+'"')+'>';
+      if(!source)html+=docRow(r,true);
+    }
+    html+=source?fileRow(r):docRow(r,false);
+  }
+  el("results").innerHTML=html?html+"</section>":
+    '<p class="empty">当前范围没有匹配项。可试试较短的功能名，或 <button class="link" data-find="">查看全部</button>。</p>';
+  el("more").hidden=active.length<=limit;
+  el("more").textContent="继续显示　·　剩余 "+(active.length-slice.length)+" 条";
+}
+function find(text){
+  el("scope").value="";el("q").value=text;category="全部";limit=45;render();
+  window.scrollTo(0,0);
+}
+async function copy(value){
+  try{
+    await navigator.clipboard.writeText(value);
+    clearTimeout(toast);
+    el("notice").textContent=value.startsWith("#")?"已复制 "+value:"已复制读取该快照文件的 Git 命令";
+    toast=setTimeout(()=>el("notice").textContent="",2200);
+  }catch{window.prompt("复制下方内容",value)}
+}
+el("tabs").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-type]");if(!btn)return;
+  category=btn.dataset.type;if(category!=="源码")el("scope").value="";
+  limit=45;render();
+  el("tabs").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+});
+el("q").addEventListener("input",()=>{limit=45;render()});
+el("scope").addEventListener("change",()=>{category="源码";limit=45;render()});
+el("examples").addEventListener("click",e=>{if(e.target.matches("button"))find(e.target.textContent)});
+el("results").addEventListener("click",e=>{
+  const btn=e.target.closest("button");if(!btn)return;
+  if(btn.hasAttribute("data-copy"))copy(btn.dataset.copy);
+  else if(btn.hasAttribute("data-find"))find(btn.dataset.find);
+});
+el("reset").onclick=()=>find("");
+el("more").onclick=()=>{limit+=75;render()};
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!e.ctrlKey&&!e.metaKey&&e.target!==el("q")){
+    e.preventDefault();el("q").focus();el("q").select();
+  }
+});
+render();
+</script>
+</body>
+</html>

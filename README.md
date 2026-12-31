@@ -223,11 +223,17 @@ A：确认目录名与 `SKILL.md` 的 `name` 一致；检查 `skillOverrides` �
 
 ## 文档索引
 
+本机复盘可直接打开 [冒险岛客户端与 UI 离线索引](xy_docs/开发复盘/index.html)。支持中文功能名、类名、资源路径、版本、色值与双端处理类组合搜索。下载仓库后用浏览器打开，无需运行服务。源码与证据按快照标注，原始资源和本机报告未打包。
+
+- [开发问题与版本经验](xy_docs/开发复盘/开发问题与版本经验.md) 按工程区分双仓 083、归档 282 和独立 XiaoYe-083，列出复现条件与验证范围。
+- [客户端目录与功能](xy_docs/开发复盘/客户端UI目录.md) 从窗口、菜单和资源根追到双端处理，文末附索引更新方法。
+- [配色、布局与资源分卷](xy_docs/开发复盘/版本配色与布局.md) 对照经典 083、国服 223 与台服 282.5 的具体窗口和控件。
+
 | 文档 | 内容 |
 | --- | --- |
 | [SKILL.md](SKILL.md) | 主入口、计划、专项查证和两轮复核 |
 | [development-experience.md](development-experience.md) | 00–05 会话经验和查证位置 |
-| [ui-layout-qa.md](ui-layout-qa.md) | 布局契约、双主题、L1–L6 和实际命中 |
+| [ui-layout-qa.md](ui-layout-qa.md) | 布局契约、主题与回退、L1–L6 和实际命中 |
 | [toolchain.md](toolchain.md) | 配套工具链集成：服务端 / 客户端 / 插件 / IDA MCP / orange-wz MCP / Photoshop MCP / dbx MCP / MySQL 工具 |
 | [ui-photoshop.md](ui-photoshop.md) | 客户端 UI 绘制：交互剧本、原生样板库、prompt 模板、状态派生、组件化/PSD、验收清单、入库 recipe；接入见 [toolchain.md §7](toolchain.md#7-photoshop-mcp) |
 | [checklist.md](checklist.md) | 交付前逐项检查清单 |
