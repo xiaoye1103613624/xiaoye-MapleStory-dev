@@ -28,6 +28,8 @@ nav{gap:20px}
 h1{font-size:clamp(25px,4vw,38px);letter-spacing:1px;margin:20px 0 5px;line-height:1.35}
 .sub{color:#b4d6cb;margin:0 0 20px;font-size:14px}
 .controls{gap:8px}
+#version{max-width:min(100%,340px)}
+@media(min-width:601px) and (max-width:950px){.search{flex-basis:100%}}
 .search,select{border-radius:7px;background:white;color:var(--ink);height:52px}
 .search{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:0 17px}
 .search svg{width:19px;flex:none}
@@ -95,11 +97,12 @@ footer{border-top:1px solid var(--line);margin:36px auto 0;padding:18px 0 28px;c
 <body>
 <header id="start"><div class="wrap">
 <div class="top"><span class="brand"><svg aria-hidden="true" viewBox="0 0 24 24" fill="#ff9465"><path d="M2 3h8v8H2zm12 0h8v8h-8zM2 15h8v7H2z"/><path fill="#98dfbb" d="m18 13 5 5-5 5-5-5z"/></svg>冒险岛开发手册</span>
-<nav aria-label="阅读原文"><a href="客户端UI目录.md">目录原文</a><a href="版本配色与布局.md">视觉对照</a><a href="开发问题与版本经验.md">开发复盘</a></nav></div>
+<nav aria-label="阅读原文"><a href="客户端UI目录.md">目录原文</a><a href="版本配色与布局.md">视觉对照</a><a href="开发问题与版本经验.md">开发复盘</a><a href="版本增量.md">版本增量</a></nav></div>
 <h1>客户端与 UI 索引</h1>
-<p class="sub">2026.12.27 – 12.31　/　截至 G1829　·　按功能、窗口类、资源节点或处理类查找</p>
+<p class="sub">历史基线 G1829　·　<span id="updates"></span>　·　按工程、版本、功能、控件或节点查找</p>
 <div class="controls">
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input id="q" type="search" aria-label="搜索记录与源码" placeholder="输入关键词，空格组合检索" autocomplete="off"><kbd>/</kbd></label>
+<select id="version" aria-label="筛选版本记录"><option value="">全部版本</option><option value="base">历史基线</option><option value="new">仅后续增量</option></select>
 <select id="scope" aria-label="筛选源码快照"><option value="">全部源码快照</option><option>双仓 083</option><option>归档 282</option><option>独立 083</option></select>
 </div>
 <div class="examples" id="examples"><span>常查</span><button>仓库</button><button>宠物 524</button><button>V 矩阵</button><button>技能窗</button><button>键盘</button><button>223 配色</button><button>282.5</button><button>G1829</button></div>
@@ -111,7 +114,7 @@ footer{border-top:1px solid var(--line);margin:36px auto 0;padding:18px 0 28px;c
 <div id="results"></div>
 <button id="more" hidden>继续显示</button>
 <footer><div class="meta"><span>离线快照　·　可点击窗口类名继续查，点击色块复制 HEX</span><a href="#start">回到顶部 ↑</a></div>
-<p>资源路径依据本机源码和已有核验记录。色样来自已有 PNG 与原件统计。本轮 orange-wz 未连接，未重新读取原始包。G1824 为本次复盘内最后有部署清单的版本，G1825 至 G1829 仅计候选或隔离验证。</p>
+<p>基线取自 2026.12.27 至 12.31 的源码、核验记录和 PNG，整理时未重读原始包。G1829 基线内最后有部署清单的是 G1824。后续条目按各自证据判断，只显示同一版本同一对象的最新修订。历史修订见版本增量原文。</p>
 <div class="jump"><span>本机样本</span><a href="file:///E:/project/XiaoYe-MS-Client/xy_docs/装备信息框双样式/底栏与键位统一/预览/four083-zh-CN-1024x768.png">083 四窗</a> · <a href="file:///D:/Maple083/reports/G1801-e225719301e44792928e62d39e18fd52/cms/quickslots-800.png">国服键位</a> · <a href="file:///D:/Maple083/reports/G1801-e225719301e44792928e62d39e18fd52/fallback/quickslots-800.png">台服后备</a> · <a href="file:///D:/Maple083/reports/G1794-0b9f76b2579b4999a4722dadae5ce639/index.html">矩阵与技能对照</a></div>
 </footer>
 </main>
@@ -777,21 +780,27 @@ const cats=["全部","功能","双端","目录","配色","布局","复盘","源�
 const names=["全部","功能入口","双端处理","客户端目录","配色","布局与分卷","开发复盘","窗口源码"];
 function normalize(s){
   return s.normalize("NFKC").toLowerCase().replaceAll("\\","/").replace(/v\s*矩阵/g,"五转矩阵")
-    .replace(/技能窗/g,"技能书").replace(/国服/g,"223").replace(/台服/g,"tms")
+    .replace(/技能窗/g,"技能书").replace(/国服/g,"cms").replace(/台服/g,"tms")
     .replace(/(cms|tms)(?=\d)/g,"$1 ");
 }
 const data=records.map(r=>{
   const source=r.length===7;
   const cat=source?"源码":r[0],head=source?r[0]+"  ·  "+r[1]:r[1];
   const content=source?[r[0],r[1],r[3],r[4],...r[5],...r[6]]:[cat,head,...r[2],...r[3]];
-  if(["功能","双端"].includes(cat))content.push("双仓 083");
+  const version=r.length===5?r[4].join(" · "):"";
+  if(!version&&["功能","双端"].includes(cat))content.push("双仓 083");
   if(/五转|VMatrix|VCore/i.test(content.join(" ")))content.push("五转矩阵");
   if(/六转|Hexa/i.test(content.join(" ")))content.push("六转矩阵");
   if(/技能书|技能窗|UISkillBook/.test(content.join(" ")))content.push("技能书 技能窗");
-  if(/282\.5/.test(content.join(" ")))content.push("台服");
-  if(/\b223\b/.test(content.join(" ")))content.push("CMS");
-  return {r,cat,head,source,search:normalize(content.join(" "))};
+  if(!version&&/282\.5/.test(content.join(" ")))content.push("台服");
+  if(!version&&/\b223\b/.test(content.join(" ")))content.push("CMS");
+  return {r,cat,head,source,version,search:normalize(content.join(" "))};
 }).sort((a,b)=>cats.indexOf(a.cat)-cats.indexOf(b.cat));
+const updates=data.filter(o=>o.version);
+el("updates").textContent=updates.length+" 条有效增量";
+for(const v of [...new Set(updates.map(o=>o.version))].sort()){
+  el("version").add(new Option(v,v));
+}
 let category="全部",limit=45,toast;
 const escapeText=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const esc=escapeText;
@@ -820,17 +829,19 @@ function fileRow([label,commit,root,stem,alias,paths,symbols]){
 const advice={
   "全部":"先查功能和窗口，再看资源来源与版本差异。要查指定工程的完整文件清单，请选择右上方的源码快照。",
   "功能":"窗口默认从 IO/UITypes/ 开始找。类名带 282 时也要检查实际资源来源。入口存在不代表功能已开放。",
-  "双端":"双仓 083 快照　·　客户端 68fc8d8d　/　服务端 84d91492c2。回包处理与服务端业务类分列。",
+  "双端":"双仓 083 历史快照　·　客户端 68fc8d8d　/　服务端 84d91492c2。后续条目使用各自的工程和版本。",
   "目录":"源码 Data/ 放 C++ 数据类，运行目录 Data/ 才是资源根。分卷跟随实际外链，先确认地区和构建。",
   "配色":"点击色块复制。坐标从 PNG 左上角起算。八位色末两位为 Alpha。单点样本仅代表相应控件，注意渐变、抖色与合成背景。",
   "布局":"小版本可先沿用目录检索。地区、主题或构建变化时，分别核对画布归属、原点、尺寸、状态帧、命中和动作含义。",
-  "复盘":"截至 G1829，最后一次有部署清单的是 G1824。若仍运行旧版，请避免使用轮回石碑，有封印 4310000 时避免兑换。",
+  "复盘":"按工程和构建核对每条记录。源码、静态取样、实机验证与部署分别标注。旧版风险见对应基线。",
   "源码":"仅列各提交 IO/UITypes/ 的 Git 跟踪文件。点击路径复制 git show 命令，无需切换分支。名称与代码引用仅供定位，含候选路径和注释。"
 };
 function render(){
   const terms=normalize(el("q").value).trim().split(/\s+/).filter(Boolean);
   const scope=el("scope").value;
-  const matches=data.filter(o=>terms.every(t=>o.search.includes(t)));
+  const v=el("version").value;
+  const matches=data.filter(o=>(!v||(v==="base"?!o.version:v==="new"?!!o.version:o.version===v))
+    &&terms.every(t=>o.search.includes(t)));
   const totals=Object.fromEntries(cats.map(c=>[c,0]));
   for(const o of matches){
     if(!scope||!o.source||o.r[0]===scope)totals[o.cat]++;
@@ -859,6 +870,7 @@ function render(){
   el("more").textContent="继续显示　·　剩余 "+(active.length-slice.length)+" 条";
 }
 function find(text){
+  if(!text)el("version").value="";
   el("scope").value="";el("q").value=text;category="全部";limit=45;render();
   window.scrollTo(0,0);
 }
@@ -877,7 +889,10 @@ el("tabs").addEventListener("click",e=>{
   el("tabs").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
 });
 el("q").addEventListener("input",()=>{limit=45;render()});
-el("scope").addEventListener("change",()=>{category="源码";limit=45;render()});
+el("scope").addEventListener("change",()=>{el("version").value="";category="源码";limit=45;render()});
+el("version").addEventListener("change",()=>{
+  el("scope").value="";if(category==="源码")category="全部";limit=45;render();
+});
 el("examples").addEventListener("click",e=>{if(e.target.matches("button"))find(e.target.textContent)});
 el("results").addEventListener("click",e=>{
   const btn=e.target.closest("button");if(!btn)return;

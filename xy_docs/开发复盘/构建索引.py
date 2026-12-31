@@ -4,6 +4,9 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import sys
+from contextlib import nullcontext
+from 版本记录 import index_rows, markdown, merge, read_rows, replace_file, writer
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = (
@@ -120,27 +123,102 @@ def scan_code(base, source):
         yield [label, commit, repo.as_posix(), stem, alias, files, sorted(symbols - {stem})]
 
 
+def saved_code(raw):
+    records = json.loads(raw)
+    expected = {label: (commit, sub) for label, _, commit, sub in SOURCES}
+    seen, code = set(), []
+    for r in records:
+        if not isinstance(r, list) or len(r) not in (4, 5, 7):
+            raise ValueError("索引内嵌记录格式有误")
+        if len(r) != 7:
+            continue
+        label, commit, _, stem, _, paths, symbols = r
+        if (not all(isinstance(x, str) for x in r[:5]) or not isinstance(paths, list)
+                or not isinstance(symbols, list) or not all(isinstance(x, str) for x in paths + symbols)):
+            raise ValueError("源码记录格式有误，请完整重建")
+        if label not in expected or commit != expected[label][0] or not paths:
+            raise ValueError("源码快照版本有变，请完整重建")
+        for path in paths:
+            if (not path.startswith(expected[label][1] + "/") or PurePosixPath(path).stem != stem
+                    or (label, path) in seen):
+                raise ValueError("源码路径重复或与窗口不符")
+            seen.add((label, path))
+        code.append(r)
+    counts = {label: sum(owner == label for owner, path in seen) for label in expected}
+    if counts != {"双仓 083": 376, "归档 282": 343, "独立 083": 79}:
+        raise ValueError("历史源码快照文件数不符，请检查快照并完整重建")
+    return code
+
+
+def build(options):
+    page = ROOT / "index.html"
+    ledger = ROOT / "版本增量.md"
+    template = page.read_text(encoding="utf-8")
+    original = ledger.read_text(encoding="utf-8")
+    rows, current = read_rows(original)
+    result = []
+    if options.record:
+        result = merge(rows, current, options.payload)
+    updated = markdown(rows)
+    # 写前从输出反向解析，保证本轮数据可被下轮完整读取。
+    _, current = read_rows(updated)
+    docs = list(index_rows(current)) + list(scan_docs())
+    before, marker, rest = template.partition('<script type="application/json" id="data">')
+    raw, end, after = rest.partition("</script>")
+    if not marker or not end:
+        raise ValueError("页面缺少数据标记")
+    if options.docs_only or options.record:
+        code = saved_code(raw)
+    else:
+        code = [row for src in SOURCES for row in scan_code(options.base, src)]
+    data = "\n".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + ","
+                     for row in docs + code).rstrip(",").replace("<", r"\u003c")
+    output = before + marker + "[\n" + data + "\n]" + end + after
+    if options.check:
+        if output != template:
+            raise ValueError("索引与文档不同步，请重新构建")
+    elif not options.dry_run:
+        if template != page.read_text(encoding="utf-8") or original != ledger.read_text(encoding="utf-8"):
+            raise ValueError("文件在构建时已变化，请重试")
+        if updated != original:
+            replace_file(ledger, updated)
+        try:
+            replace_file(options.out, output)
+        except OSError:
+            if updated != original and ledger.read_text(encoding="utf-8") == updated:
+                replace_file(ledger, original)
+            raise
+    if result:
+        print(("预览，未写入 " if options.dry_run else "") + "，".join(result))
+    print(f"{len(docs)} 条文档记录（含 {len(current)} 条有效增量），"
+          f"{len(code)} 组源码，{sum(len(r[5]) for r in code)} 个文件")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, default=Path("E:/project"), help="客户端仓库所在的父目录")
     parser.add_argument("--out", type=Path, default=ROOT / "index.html")
+    parser.add_argument("--docs-only", action="store_true", help="复用页面内的固定源码快照")
+    parser.add_argument("--record", choices=["-"], help="从标准输入补录 JSON，自动刷新文档索引")
+    parser.add_argument("--dry-run", action="store_true", help="预览补录，不写文件")
+    parser.add_argument("--check", action="store_true", help="只检查索引一致性")
     options = parser.parse_args()
-    docs = list(scan_docs())
-    code = [row for src in SOURCES for row in scan_code(options.base, src)]
-    template = (ROOT / "index.html").read_text(encoding="utf-8")
-    before, marker, rest = template.partition('<script type="application/json" id="data">')
-    _, end, after = rest.partition("</script>")
-    if not marker or not end:
-        raise ValueError("页面缺少数据标记")
-    data = "\n".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + ","
-                     for row in docs + code).rstrip(",").replace("<", r"\u003c")
-    output = before + marker + "[\n" + data + "\n]" + end + after
-    options.out.write_text(output, encoding="utf-8", newline="\n")
-    print(f"{len(docs)} 条人工记录，{len(code)} 组源码，{sum(len(r[5]) for r in code)} 个文件")
-    for name, *_ in SOURCES:
-        files = [p for r in code if r[0] == name for p in r[5]]
-        print(name, len(files), "个文件，含", sum(p.endswith(".cpp") for p in files), "个 cpp")
+    canonical = options.out.resolve() == (ROOT / "index.html").resolve()
+    if options.record and (not canonical or options.check):
+        parser.error("--record 不能配合其他输出位置或 --check")
+    if options.dry_run and not options.record:
+        parser.error("--dry-run 需要 --record -")
+    if not canonical and options.out.suffix.lower() != ".html":
+        parser.error("--out 需要 HTML 文件")
+    if options.record:
+        options.payload = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+    writing = canonical and not (options.check or options.dry_run)
+    with (writer(ROOT) if writing else nullcontext()):
+        build(options)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"构建中止，{exc}")
